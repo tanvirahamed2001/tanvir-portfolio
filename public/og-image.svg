@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Tanvir Ahamed Himel — Software Engineer · AI/ML &amp; Data">
+  <defs>
+    <radialGradient id="glow" cx="25%" cy="15%" r="65%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.16" />
+      <stop offset="60%" stop-color="#22D3EE" stop-opacity="0.03" />
+      <stop offset="100%" stop-color="#0B0D10" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#0B0D10" />
+  <rect width="1200" height="630" fill="url(#glow)" />
+
+  <rect x="36" y="36" width="1128" height="558" rx="20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" />
+
+  <!-- Monogram badge -->
+  <rect x="88" y="92" width="72" height="72" rx="14" fill="#11151C" stroke="#22D3EE" stroke-opacity="0.5" stroke-width="2" />
+  <text x="124" y="138" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="28" font-weight="700" fill="#E6E8EB">TH</text>
+
+  <!-- Cyan rule -->
+  <rect x="88" y="216" width="84" height="4" rx="2" fill="#22D3EE" />
+
+  <!-- Name -->
+  <text x="88" y="302" font-family="Inter, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="66" font-weight="700" letter-spacing="-1.5" fill="#E6E8EB">
+    Tanvir Ahamed Himel
+  </text>
+
+  <!-- Title -->
+  <text x="88" y="366" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="30" font-weight="500" fill="#22D3EE">
+    Software Engineer · AI/ML &amp; Data
+  </text>
+
+  <!-- Summary line -->
+  <text x="88" y="514" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" fill="#9CA3AF">
+    Calgary, AB · SAP ERP · RAG Pipelines · Apache Spark · Distributed Systems
+  </text>
+</svg>
