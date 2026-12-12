@@ -37,9 +37,13 @@ export function MediaFrame({
 
   const showVideo = Boolean(videoSources && videoSources.length > 0 && !videoFailed && !shouldReduceMotion);
 
+  const hasExplicitWidth =
+    /(?:^|\s)w-\S+/.test(aspectClass) || /(?:^|\s)w-\S+/.test(className);
+  const widthClass = hasExplicitWidth ? '' : 'w-full';
+
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#060a12] ${aspectClass} ${className}`}
+      className={`relative ${widthClass} overflow-hidden rounded-xl border border-white/[0.08] bg-[#060a12] ${aspectClass} ${className}`}
     >
       {backdropClassName && (
         <div

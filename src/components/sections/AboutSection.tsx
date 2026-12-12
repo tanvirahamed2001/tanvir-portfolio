@@ -43,18 +43,18 @@ export function AboutSection() {
         <FadeIn delay={0.06} className="lg:col-span-5">
           <HolographicCard className="h-full p-6 sm:p-7">
             <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-              <div className="flex items-center gap-3.5">
+              <div className="flex min-w-0 items-center gap-3.5">
                 <MediaFrame
                   src={education.logo}
                   alt="University of Calgary Dinos logo"
-                  aspectClass="aspect-square w-14 shrink-0"
+                  aspectClass="aspect-square h-14 w-14 shrink-0"
                   fit="contain"
                   fallbackCode="UC"
                   fallbackLabel="UCalgary Dinos"
                   className="border-rose-500/30 bg-white/[0.06]"
                   imgClassName="!p-1.5"
                 />
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-display text-base font-bold text-ink">
                     {education.degree}
                   </h3>
