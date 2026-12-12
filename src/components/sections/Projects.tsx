@@ -1,69 +1,68 @@
-import { ArrowRight, Code2, ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Code2, ExternalLink } from 'lucide-react';
 import { siteContent, type ProjectItem } from '../../data/content';
-import { FadeIn, HoverCard } from '../layout/Motion';
+import { FadeIn } from '../layout/Motion';
 import { Section } from '../layout/Section';
+import { HolographicCard } from '../ui/HolographicCard';
 
-function ProjectCard({ project, delay }: { project: ProjectItem; delay: number }) {
-  const isFeatured = project.featured;
+function SystemCard({ project, delay }: { project: ProjectItem; delay: number }) {
+  const [specOpen, setSpecOpen] = useState(false);
+  const drawerId = `spec-${project.id}`;
 
   return (
     <FadeIn delay={delay} className="h-full">
-      <HoverCard className="h-full">
-        <article
-          className={`flex h-full flex-col justify-between rounded-xl border bg-surface transition hover:border-accent/40 hover:bg-surface-hover ${
-            isFeatured
-              ? 'border-white/[0.12] p-6 sm:p-8'
-              : 'border-white/[0.08] p-5 sm:p-6'
-          }`}
-        >
+      <HolographicCard className="h-full p-6 sm:p-7">
+        <article className="flex h-full flex-col justify-between">
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs text-ink-muted">{project.meta}</span>
-              {isFeatured && (
-                <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-accent">
-                  Featured
-                </span>
-              )}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-ink-secondary">
+              <span>{project.code}</span>
+              <span className="rounded border border-emerald/25 bg-emerald/[0.08] px-2 py-0.5 text-[11px] text-emerald">
+                {project.metric}
+              </span>
             </div>
 
-            <h3
-              className={`mt-2.5 font-semibold tracking-tight text-ink ${
-                isFeatured ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'
-              }`}
-            >
+            <p className="font-mono text-[11px] text-ink-muted">{project.meta}</p>
+
+            <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-ink sm:text-[1.35rem]">
               {project.title}
             </h3>
 
-            <p className="mt-2 font-mono text-xs leading-relaxed text-accent sm:text-sm">
+            <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary sm:text-[0.95rem]">
               {project.hook}
             </p>
 
-            <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-ink-secondary">
-              {project.bullets.map((bullet, idx) => (
-                <li key={idx} className="flex gap-2.5">
-                  <span
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent/70"
-                    aria-hidden="true"
-                  />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
+            {specOpen && (
+              <div
+                id={drawerId}
+                className="mt-4 rounded-lg border border-white/[0.08] bg-[#04060a]/75 p-3.5 font-mono text-xs leading-relaxed text-slate-300"
+              >
+                <ul className="space-y-2">
+                  {project.bullets.map((bullet, idx) => (
+                    <li key={idx} className="flex gap-2">
+                      <span className="text-accent" aria-hidden="true">
+                        &bull;
+                      </span>
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
-          <div className="mt-6 border-t border-white/[0.06] pt-4">
-            <ul className="flex flex-wrap gap-1.5" aria-label="Project stack">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
+            <div className="flex flex-wrap gap-1.5">
               {project.tags.map((tag) => (
-                <li
+                <span
                   key={tag}
-                  className="rounded border border-white/[0.08] bg-canvas px-2 py-0.5 font-mono text-xs text-ink-secondary"
+                  className="rounded border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-slate-300"
                 >
                   {tag}
-                </li>
+                </span>
               ))}
-            </ul>
+            </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               {project.links.map((link) => {
                 const isLive = link.label === 'Live';
                 return (
@@ -72,46 +71,45 @@ function ProjectCard({ project, delay }: { project: ProjectItem; delay: number }
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs font-medium transition ${
+                    className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-mono text-xs transition ${
                       isLive
-                        ? 'bg-accent text-accent-ink hover:brightness-110'
-                        : 'border border-white/15 bg-canvas text-ink hover:border-accent/50 hover:text-accent'
+                        ? 'bg-accent text-accent-ink font-semibold hover:brightness-110'
+                        : 'border border-white/10 bg-[#04060a]/70 text-ink hover:border-accent/50 hover:text-accent'
                     }`}
                   >
                     {isLive ? (
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     ) : (
-                      <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Code2 className="h-3 w-3" aria-hidden="true" />
                     )}
                     <span>{link.label}</span>
                   </a>
                 );
               })}
+
+              <button
+                type="button"
+                onClick={() => setSpecOpen((prev) => !prev)}
+                aria-expanded={specOpen}
+                aria-controls={drawerId}
+                className="font-mono text-xs text-accent transition hover:underline"
+              >
+                {specOpen ? '− Hide Spec' : '+ Architecture'}
+              </button>
             </div>
           </div>
         </article>
-      </HoverCard>
+      </HolographicCard>
     </FadeIn>
   );
 }
 
 export function Projects() {
-  const featuredProjects = siteContent.projects.filter((project) => project.featured);
-  const regularProjects = siteContent.projects.filter((project) => !project.featured);
-
   return (
-    <Section id="projects" index="03" label="Projects" title="Featured engineering work">
-      {/* First two large featured cards */}
+    <Section id="systems" index="01" label="Production & Research" title="Selected Systems">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {featuredProjects.map((project, idx) => (
-          <ProjectCard key={project.id} project={project} delay={idx * 0.05} />
-        ))}
-      </div>
-
-      {/* Responsive grid for remaining projects */}
-      <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-        {regularProjects.map((project, idx) => (
-          <ProjectCard key={project.id} project={project} delay={idx * 0.04} />
+        {siteContent.projects.map((project, idx) => (
+          <SystemCard key={project.id} project={project} delay={idx * 0.04} />
         ))}
       </div>
 
@@ -123,8 +121,8 @@ export function Projects() {
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center gap-1.5 font-mono text-sm font-medium text-accent transition hover:underline"
           >
-            <span>{siteContent.moreOnGithub.label.replace(' →', '')}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <span>More on GitHub</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
       </FadeIn>

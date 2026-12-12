@@ -1,13 +1,11 @@
-# Implementation Plan — Tanvir Ahamed Himel Portfolio
+# Implementation Plan — WebGL 3D Globe HUD Portfolio
 
 ## 1. Objective & Architectural Summary
 
-A fast, engineering-focused personal portfolio engineered for **10-second recruiter clarity** and **60-second hiring-engineer depth**, deployed as a zero-backend static site on **Vercel**.
+A dark, high-contrast engineering HUD portfolio built on **React 19 + TypeScript + Vite + Tailwind CSS v4 + Framer Motion + Lucide Icons**, pairing a raw **WebGL GLSL 3D Globe** hero with interactive telemetry upgrades and zero Three.js bundle bloat.
 
-- **Stack:** React 19 · TypeScript (strict) · Vite · Tailwind CSS v4 · Framer Motion · `lucide-react`
-- **Target Repo:** `github.com/tanvirahamed2001/tanvir-portfolio`
-- **Visual Direction:** Clean dark architectural layout (`#0B0D10`) with electric cyan (`#22D3EE`) accents, subtle Framer Motion transitions (`prefers-reduced-motion` aware), and zero WebGL/3D overhead for 95+ Lighthouse performance across all categories.
-- **Content Rule:** 100% of copy, metrics, dates, and URLs live in a single strongly-typed data file (`src/data/content.ts`) using verified facts only, with explicit `TODO` markers for `/public/resume.pdf` and certifications.
+- **Target Repo:** `github.com/tanvirahamed2001/tanvir-portfolio` (Public, Vercel-ready)
+- **Content Source:** 100% of verified copy, metrics, experience, projects, skills, and links live in `src/data/content.ts`.
 
 ---
 
@@ -15,73 +13,53 @@ A fast, engineering-focused personal portfolio engineered for **10-second recrui
 
 ```text
 tanvir-portfolio/
+├── .github/workflows/
+│   └── update-coding-stats.yml        # Daily GitHub GraphQL stats sync Action
 ├── public/
-│   ├── favicon.svg               # Sharp dark/cyan "TH" monogram SVG favicon
-│   ├── og-image.png              # 1200×630 dark Open Graph card
-│   └── og-image.svg              # Editable SVG source for the OG card
+│   ├── data/coding-stats.json         # Live 52-week heatmap & repo language stats
+│   ├── favicon.svg                    # "TH" monogram favicon (#04060a / #38bdf8)
+│   └── og-image.png                   # 1200×630 Open Graph card
 │   # TODO: drop resume.pdf into public/resume.pdf
+├── scripts/
+│   └── fetch-github-stats.mjs         # GitHub GraphQL contribution & language fetcher
 ├── src/
-│   ├── data/
-│   │   └── content.ts            # Single strongly-typed source of truth for all site content
+│   ├── data/content.ts                # Single typed source of truth
 │   ├── components/
+│   │   ├── ui/
+│   │   │   ├── AudioToggle.tsx        # Web Audio API ambient space pad toggle (off by default)
+│   │   │   ├── HolographicCard.tsx    # Mouse-tracking 3D tilt + cyan/indigo glow overlay
+│   │   │   ├── LoadingScreen.tsx      # Circular SVG progress counter synced to globe readiness
+│   │   │   ├── StarButton.tsx         # Primary CTA with orbiting light-beam border
+│   │   │   └── StarfieldBackground.tsx# Lightweight 2D starfield canvas (reduced-motion aware)
 │   │   ├── layout/
-│   │   │   ├── Navbar.tsx        # Sticky 7-item nav, active section spy, 375px mobile drawer
-│   │   │   ├── Section.tsx       # Standardized section container, anchor offset & heading
-│   │   │   └── Motion.tsx        # FadeIn & HoverCard wrappers wired to useReducedMotion()
+│   │   │   ├── Motion.tsx             # Scroll reveal wrapper respecting useReducedMotion()
+│   │   │   ├── Navbar.tsx             # Fixed HUD top bar + FPS readout + audio toggle + mobile drawer
+│   │   │   └── Section.tsx            # Standardized section header & container
 │   │   └── sections/
-│   │       ├── Hero.tsx          # Name, title, tagline, location pill, CTAs & social icon links
-│   │       ├── About.tsx         # 2-paragraph bio + quick facts card
-│   │       ├── Experience.tsx    # Vertical timeline (Extern/Pfizer, Sattar Metal, Tutor)
-│   │       ├── Projects.tsx      # 2 large Featured cards + 4-card grid + "More on GitHub →"
-│   │       ├── Skills.tsx        # 6 grouped technical chip categories
-│   │       ├── Education.tsx     # UCalgary BSc CS (2026) + coursework (+ conditional Certs)
-│   │       └── ContactFooter.tsx # "Let's build something.", copy-email button, links & footer
-│   ├── App.tsx                   # Skip-to-content link + single-page semantic layout
-│   ├── index.css                 # Color tokens, Tailwind layers, focus-visible ring, reduced-motion CSS
-│   └── main.tsx                  # React root mount
-├── index.html                    # SEO title, meta description, OG/Twitter tags, font preconnects
-├── implementation_plan.md
+│   │       ├── GlobeHero.tsx          # Raw WebGL GLSL ray-sphere globe + drag orbit + 3 shader modes
+│   │       ├── Projects.tsx           # 6 HolographicCards with expandable + Architecture spec drawers
+│   │       ├── Experience.tsx         # Vertical production timeline (Pfizer, Sattar Metal, Tutor)
+│   │       ├── Skills.tsx             # 3×2 engineering stack grid with interactive chips
+│   │       ├── CodingStats.tsx        # Live GitHub 52-week heatmap, streaks & language breakdown
+│   │       ├── About.tsx              # Operator bio, spoken languages & UCalgary BSc CS card
+│   │       └── ContactFooter.tsx      # One-click email copy, socials, Resume & HUD footer
+│   ├── App.tsx
+│   ├── index.css                      # HUD palette tokens, animations, focus-visible & reduced-motion
+│   └── main.tsx
+├── index.html
 ├── package.json
 ├── tsconfig.json
 ├── vercel.json
-├── vite.config.ts
-└── README.md
+└── vite.config.ts
 ```
 
 ---
 
-## 3. Visual System, Background & Motion Architecture
+## 3. WebGL Shader & Visual Architecture
 
-| Token | Value | Role |
-| :--- | :--- | :--- |
-| `--color-canvas` | `#0B0D10` | Primary near-black page canvas |
-| `--color-surface` | `#11151C` | Project cards, timeline surface, mobile drawer |
-| `--color-surface-hover` | `#161B24` | Subtle card hover elevation |
-| `--color-ink` | `#E6E8EB` | Display headings, titles, primary copy |
-| `--color-ink-secondary` | `#9CA3AF` | Body paragraphs, STAR bullets |
-| `--color-ink-muted` | `#7A8394` | Dates, subtitles, footer metadata |
-| `--color-accent` | `#22D3EE` | Electric cyan links, active nav, timeline nodes, metrics |
-| `--color-accent-ink` | `#061015` | High-contrast dark ink on solid `#22D3EE` CTA buttons |
-
-- **Zero-JS Ambient Background:** Pure CSS top-viewport radial cyan glow (`rgba(34, 211, 238, 0.07)`) with an ultra-faint masked hairline grid behind the hero.
-- **Reduced Motion:** `Motion.tsx` respects `useReducedMotion()` and disables CSS smooth scrolling & Framer Motion transforms when `prefers-reduced-motion: reduce` is active.
-
----
-
-## 4. Typography System
-
-- **Body & Display Sans — `Inter`** (`400`, `500`, `600`, `700`)
-- **Technical Monospace — `JetBrains Mono`** (`400`, `500`) for section indices, dates, location status, tech stack chips, and metrics.
-
----
-
-## 5. Component Breakdown
-
-1. **`Navbar.tsx`**: Sticky translucent header, `"TH"` monogram, 5 section links tracked via `IntersectionObserver`, cyan `Resume` CTA, and accessible `375px`-tested mobile drawer.
-2. **`Hero.tsx`**: Location pill, H1 name, role subtitle, tagline, `View Projects` + `Download Resume` CTAs, and GitHub/LinkedIn icon links.
-3. **`About.tsx`**: 2-paragraph bio + concise monospace facts sidebar.
-4. **`Experience.tsx`**: Vertical timeline rail with cyan nodes, STAR bullets, tech tags, and external repo link.
-5. **`Projects.tsx`**: 2 large Featured cards (`FlareWatch`, `HoldemNet`) + 4-card grid (`Varkly`, `UAV Sensor Monitor`, `SwiftTrek`, `CineMagic`) + `"More on GitHub →"`.
-6. **`Skills.tsx`**: 6 grouped technical categories (`Languages`, `Frontend`, `Backend & APIs`, `Data & AI`, `Cloud & DevOps`, `Enterprise`).
-7. **`Education.tsx`**: UCalgary BSc Computer Science (2026) + relevant coursework (+ conditional Certifications block).
-8. **`ContactFooter.tsx`**: `"Let's build something."`, `mailto:` link + one-click Copy Email button with `aria-live="polite"` feedback, LinkedIn/GitHub links, and minimal footer.
+- **Palette:** `#04060a` deep obsidian canvas, `rgba(12,16,24,0.72)` glass surfaces, `#eef2f7` primary text, `#8b98ab` secondary slate, `#38bdf8` cyan HUD accent, and `#34d399` emerald live telemetry metrics.
+- **Typography:** `Space Grotesk` (`500`, `700`) for display headings, `Inter` (`400–700`) for body text, and `JetBrains Mono` (`400–600`) for HUD indices, shader mode controls, metrics, and architecture specs.
+- **Raw WebGL Globe (`GlobeHero.tsx`):**
+  - Full-bleed GLSL fragment shader rendering ray-sphere intersection, 3D FBM procedural continents & coastlines, lat/lon graticule grid, day/night terminator lighting, Fresnel atmosphere rim, pulsing land nodes, and an occluded tilted satellite ring.
+  - Supports pointer drag-to-orbit with live latitude/longitude HUD readout, live FPS counter, and 3 shader modes (`TELEMETRY`, `WIREFRAME`, `THERMAL`).
+  - Respects `prefers-reduced-motion`, pauses when off-tab (`document.hidden`), caps `devicePixelRatio` at `2`, and provides a CSS radial gradient fallback if WebGL is unavailable.

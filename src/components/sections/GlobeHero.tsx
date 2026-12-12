@@ -1,0 +1,491 @@
+import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Download, Github, Linkedin } from 'lucide-react';
+import { siteContent } from '../../data/content';
+import { StarButton } from '../ui/StarButton';
+
+interface GlobeHeroProps {
+  onFpsUpdate: (fps: number) => void;
+  onReady: () => void;
+}
+
+const VERTEX_SHADER = `
+  attribute vec2 a_pos;
+  void main() {
+    gl_Position = vec4(a_pos, 0.0, 1.0);
+  }
+`;
+
+const FRAGMENT_SHADER = `
+  precision highp float;
+  uniform vec2 u_res;
+  uniform float u_time;
+  uniform vec2 u_rot;
+  uniform float u_mode;
+
+  float hash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+
+  float noise(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(hash(i + vec3(0.0,0.0,0.0)), hash(i + vec3(1.0,0.0,0.0)), f.x),
+          mix(hash(i + vec3(0.0,1.0,0.0)), hash(i + vec3(1.0,1.0,0.0)), f.x), f.y),
+      mix(mix(hash(i + vec3(0.0,0.0,1.0)), hash(i + vec3(1.0,0.0,1.0)), f.x),
+          mix(hash(i + vec3(0.0,1.0,1.0)), hash(i + vec3(1.0,1.0,1.0)), f.x), f.y),
+      f.z
+    );
+  }
+
+  float fbm(vec3 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 5; i++) {
+      v += a * noise(p);
+      p = p * 2.05 + vec3(11.3, 7.1, 4.7);
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  mat3 rotY(float a) {
+    float c = cos(a); float s = sin(a);
+    return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c);
+  }
+
+  mat3 rotX(float a) {
+    float c = cos(a); float s = sin(a);
+    return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c);
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+    vec2 offset = u_res.x > 880.0 ? vec2(0.36, -0.02) : vec2(0.0, 0.08);
+    uv -= offset;
+
+    vec3 ro = vec3(0.0, 0.0, 3.55);
+    vec3 rd = normalize(vec3(uv, -1.42));
+
+    // Starfield backdrop
+    vec3 bgCol = vec3(0.015, 0.024, 0.039);
+    float starHash = hash(floor(vec3(uv * 220.0, 1.0)));
+    if (starHash > 0.994) {
+      bgCol += vec3(0.35, 0.55, 0.85) * (starHash - 0.994) * 140.0;
+    }
+
+    // Ray-sphere intersection (R = 1.0)
+    float b = dot(ro, rd);
+    float c = dot(ro, ro) - 1.0;
+    float h = b * b - c;
+
+    // Atmospheric outer glow
+    float closest = length(ro + rd * (-dot(ro, rd)));
+    float outerHalo = exp(-max(closest - 1.0, 0.0) * 6.5) * 0.45;
+    vec3 haloCol = u_mode > 1.5 ? vec3(1.0, 0.35, 0.15) : vec3(0.15, 0.65, 1.0);
+    vec3 col = bgCol + haloCol * outerHalo;
+
+    float sphereT = 100.0;
+
+    if (h >= 0.0) {
+      sphereT = -b - sqrt(h);
+      vec3 pos = ro + sphereT * rd;
+      vec3 norm = normalize(pos);
+
+      vec3 p = rotY(u_rot.y) * rotX(u_rot.x) * norm;
+
+      float lat = asin(clamp(p.y, -1.0, 1.0));
+      float lon = atan(p.z, p.x);
+
+      // Procedural continents
+      float continent = fbm(p * 2.35);
+      float land = smoothstep(0.49, 0.52, continent);
+      float coast = smoothstep(0.035, 0.0, abs(continent - 0.505));
+
+      // Graticule lat/lon grid
+      float latGrid = smoothstep(0.03, 0.0, abs(fract(lat * 6.0 / 3.14159265) - 0.5));
+      float lonFreq = 12.0;
+      float lonWidth = 0.035 / max(cos(lat), 0.2);
+      float lonGrid = smoothstep(lonWidth, 0.0, abs(fract(lon * lonFreq / 6.2831853) - 0.5));
+      float grid = max(latGrid, lonGrid);
+
+      // Day/Night Terminator & Fresnel rim
+      vec3 sunDir = normalize(vec3(0.85, 0.35, 0.45));
+      float diff = dot(norm, sunDir);
+      float terminator = smoothstep(-0.18, 0.25, diff);
+      float fresnel = pow(1.0 - max(dot(norm, -rd), 0.0), 3.0);
+
+      // Pulsing telemetry nodes on land
+      float nodeNoise = hash(floor(p * 18.0));
+      float pulse = 0.5 + 0.5 * sin(u_time * 3.0 + nodeNoise * 40.0);
+      float nodes = step(0.955, nodeNoise) * land * pulse;
+
+      if (u_mode < 0.5) {
+        // Mode 0: Telemetry Data Globe
+        vec3 ocean = vec3(0.02, 0.05, 0.10);
+        vec3 landCol = vec3(0.06, 0.14, 0.24);
+        vec3 surface = mix(ocean, landCol, land);
+        surface *= (0.28 + 0.72 * terminator);
+        surface += vec3(0.10, 0.55, 0.85) * coast * 0.55;
+        surface += vec3(0.08, 0.35, 0.55) * grid * 0.22;
+        surface += vec3(0.22, 0.85, 1.0) * nodes * 1.1;
+        surface += vec3(0.22, 0.74, 0.98) * fresnel * 0.85;
+        col = surface;
+      } else if (u_mode < 1.5) {
+        // Mode 1: Pure Wireframe + Coastlines
+        vec3 wireCol = vec3(0.02, 0.03, 0.06);
+        wireCol += vec3(0.22, 0.74, 0.98) * grid * 0.55;
+        wireCol += vec3(0.20, 0.90, 0.65) * coast * 0.95;
+        wireCol += vec3(0.22, 0.74, 0.98) * fresnel * 0.65;
+        col = wireCol;
+      } else {
+        // Mode 2: Thermal / Infrared Clouds
+        float clouds = fbm(p * 4.2 + vec3(u_time * 0.04, 0.0, -u_time * 0.03));
+        vec3 cold = vec3(0.05, 0.08, 0.22);
+        vec3 warm = vec3(0.95, 0.35, 0.12);
+        vec3 hot = vec3(1.0, 0.85, 0.35);
+        vec3 therm = mix(cold, warm, smoothstep(0.35, 0.65, continent));
+        therm = mix(therm, hot, smoothstep(0.55, 0.8, clouds));
+        therm += vec3(1.0, 0.45, 0.2) * fresnel * 0.75;
+        col = therm * (0.4 + 0.6 * terminator);
+      }
+    }
+
+    // Tilted Orbital Satellite Ring with Depth Occlusion
+    vec3 nRing = normalize(vec3(0.22, 0.88, 0.42));
+    float denom = dot(rd, nRing);
+    if (abs(denom) > 0.001) {
+      float tRing = -dot(ro, nRing) / denom;
+      if (tRing > 0.0 && (h < 0.0 || tRing < sphereT)) {
+        vec3 pRing = ro + tRing * rd;
+        float rRing = length(pRing);
+        float ringLine = smoothstep(0.012, 0.0, abs(rRing - 1.32));
+
+        vec3 uAxis = normalize(cross(nRing, vec3(0.0, 0.0, 1.0)));
+        vec3 vAxis = cross(nRing, uAxis);
+        vec3 satPos = 1.32 * (cos(u_time * 0.75) * uAxis + sin(u_time * 0.75) * vAxis);
+        float satGlow = smoothstep(0.06, 0.0, length(pRing - satPos));
+
+        vec3 ringCol = u_mode > 1.5 ? vec3(1.0, 0.6, 0.3) : vec3(0.22, 0.82, 1.0);
+        col += ringCol * ringLine * 0.38;
+        col += vec3(1.0) * satGlow * 1.3;
+      }
+    }
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+const SHADER_MODES = [
+  { mode: 0, label: 'TELEMETRY' },
+  { mode: 1, label: 'WIREFRAME' },
+  { mode: 2, label: 'THERMAL' },
+] as const;
+
+export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const modeRef = useRef(0);
+  const shouldReduceMotion = useReducedMotion();
+
+  const [shaderMode, setShaderMode] = useState(0);
+  const [coords, setCoords] = useState({ lat: '51.04', lon: '-114.07' });
+  const [webglFailed, setWebglFailed] = useState(false);
+
+  const { hero } = siteContent;
+
+  function selectMode(mode: number) {
+    setShaderMode(mode);
+    modeRef.current = mode;
+  }
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      onReady();
+      return;
+    }
+
+    const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+    if (!gl) {
+      setWebglFailed(true);
+      onReady();
+      return;
+    }
+
+    let rotX = 0.62;
+    let rotY = -1.98;
+    let targetRotX = 0.62;
+    let targetRotY = -1.98;
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let rafId = 0;
+    let frames = 0;
+    let lastFpsTime = performance.now();
+    let lastHudUpdate = 0;
+
+    function compile(type: number, src: string): WebGLShader | null {
+      if (!gl) return null;
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        gl.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    }
+
+    const vs = compile(gl.VERTEX_SHADER, VERTEX_SHADER);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    const program = gl.createProgram();
+
+    if (!vs || !fs || !program) {
+      setWebglFailed(true);
+      onReady();
+      return;
+    }
+
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      setWebglFailed(true);
+      onReady();
+      return;
+    }
+
+    gl.useProgram(program);
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW,
+    );
+
+    const aPos = gl.getAttribLocation(program, 'a_pos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(program, 'u_res');
+    const uTime = gl.getUniformLocation(program, 'u_time');
+    const uRot = gl.getUniformLocation(program, 'u_rot');
+    const uMode = gl.getUniformLocation(program, 'u_mode');
+
+    function resize() {
+      if (!canvas || !gl) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    function onPointerDown(e: PointerEvent) {
+      if (!canvas) return;
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      targetRotY += dx * 0.006;
+      targetRotX = Math.max(-1.2, Math.min(1.2, targetRotX + dy * 0.006));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    }
+
+    function onPointerUp() {
+      isDragging = false;
+    }
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+
+    function drawSingleFrame(now: number) {
+      if (!gl || !canvas) return;
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, now * 0.001);
+      gl.uniform2f(uRot, rotX, rotY);
+      gl.uniform1f(uMode, modeRef.current);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    drawSingleFrame(performance.now());
+    onReady();
+
+    function render(now: number) {
+      if (!document.hidden) {
+        if (!isDragging && !shouldReduceMotion) {
+          targetRotY += 0.0018;
+        }
+        rotX += (targetRotX - rotX) * 0.08;
+        rotY += (targetRotY - rotY) * 0.08;
+
+        drawSingleFrame(now);
+
+        if (now - lastHudUpdate >= 100) {
+          const latDeg = (rotX * 57.2958).toFixed(2);
+          const lonDeg = ((((rotY * 57.2958) % 360) + 540) % 360 - 180).toFixed(2);
+          setCoords({ lat: latDeg, lon: lonDeg });
+          lastHudUpdate = now;
+        }
+
+        frames++;
+        if (now - lastFpsTime >= 1000) {
+          onFpsUpdate(frames);
+          frames = 0;
+          lastFpsTime = now;
+        }
+      }
+
+      rafId = window.requestAnimationFrame(render);
+    }
+
+    rafId = window.requestAnimationFrame(render);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+    };
+  }, [onFpsUpdate, onReady, shouldReduceMotion]);
+
+  return (
+    <section
+      id="top"
+      className="relative flex min-h-screen items-center overflow-hidden border-b border-white/[0.08] pb-24 pt-24 sm:pb-16"
+    >
+      {webglFailed ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{
+            background:
+              'radial-gradient(circle at 72% 48%, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.08) 38%, #04060a 72%)',
+          }}
+        />
+      ) : (
+        <canvas
+          ref={canvasRef}
+          aria-label="Interactive 3D WebGL Globe — drag to orbit"
+          className="absolute inset-0 z-[1] h-full w-full cursor-grab active:cursor-grabbing"
+        />
+      )}
+
+      {/* Left scrim for razor-sharp copy contrast */}
+      <div className="hero-scrim pointer-events-none absolute inset-0 z-[2]" aria-hidden="true" />
+
+      <div className="relative z-[3] mx-auto w-full max-w-[1180px] px-6 pointer-events-none">
+        <div className="max-w-[610px]">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-accent/25 bg-accent/[0.08] px-3 py-1 font-mono text-xs text-accent">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span>{hero.badge}</span>
+          </div>
+
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary sm:text-[13px]">
+            {hero.name} · <span className="text-accent">{hero.title}</span>
+          </p>
+
+          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.75rem]">
+            {hero.headline}
+          </h1>
+
+          <p className="mt-5 max-w-[540px] text-base leading-relaxed text-ink-secondary sm:text-[1.08rem]">
+            I build reliable software across{' '}
+            <strong className="font-medium text-ink">SAP-integrated enterprise APIs</strong>,{' '}
+            <strong className="font-medium text-ink">OCR &amp; cited RAG pipelines</strong>, and{' '}
+            <strong className="font-medium text-ink">Spark analytics on 27M+ rows</strong> — BSc
+            Computer Science, University of Calgary (2026).
+          </p>
+
+          <p className="mt-3 font-mono text-xs text-ink-muted">{hero.location}</p>
+
+          <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3">
+            <StarButton href={hero.primaryCta.href}>{hero.primaryCta.label}</StarButton>
+
+            <a
+              href={hero.resumeCta.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/10 bg-[rgba(12,16,24,0.75)] px-4 py-2.5 font-mono text-xs font-medium text-ink backdrop-blur-md transition hover:border-accent hover:text-accent sm:text-[13px]"
+            >
+              <Download className="h-4 w-4 text-accent" aria-hidden="true" />
+              <span>{hero.resumeCta.label}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+
+            <a
+              href={hero.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub profile"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[rgba(12,16,24,0.75)] text-ink backdrop-blur-md transition hover:border-accent hover:text-accent"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            <a
+              href={hero.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn profile"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[rgba(12,16,24,0.75)] text-ink backdrop-blur-md transition hover:border-accent hover:text-accent"
+            >
+              <Linkedin className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive 3D Globe HUD */}
+      <div className="pointer-events-none absolute bottom-6 left-6 right-6 z-[4] flex flex-col items-start gap-2.5 md:left-auto md:right-7 md:items-end">
+        <div className="rounded-md border border-white/[0.08] bg-[#04060a]/80 px-3 py-1.5 font-mono text-[11px] text-ink-secondary backdrop-blur-md">
+          ORBIT: <span className="tabular-nums text-accent">{coords.lat}&deg;, {coords.lon}&deg;</span> // DRAG GLOBE
+        </div>
+
+        <div
+          role="group"
+          aria-label="Shader Render Mode"
+          className="pointer-events-auto flex gap-1.5 rounded-lg border border-white/[0.08] bg-[#04060a]/85 p-1 backdrop-blur-md"
+        >
+          {SHADER_MODES.map((item) => {
+            const active = shaderMode === item.mode;
+            return (
+              <button
+                key={item.mode}
+                type="button"
+                onClick={() => selectMode(item.mode)}
+                aria-pressed={active}
+                className={`rounded-[5px] px-2.5 py-1.5 font-mono text-[11px] transition ${
+                  active
+                    ? 'bg-accent/[0.16] text-accent'
+                    : 'text-ink-secondary hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

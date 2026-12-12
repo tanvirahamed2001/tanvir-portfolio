@@ -13,16 +13,18 @@ export function Section({ id, index, label, title, children }: SectionProps) {
   return (
     <section
       id={id}
-      className="mx-auto max-w-5xl border-t border-white/[0.06] px-5 py-16 sm:px-8 sm:py-24"
+      className="relative z-10 mx-auto max-w-[1180px] border-b border-white/[0.08] px-6 py-20 sm:py-24"
     >
       <FadeIn>
-        <div className="mb-10 sm:mb-12">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-            {index} / {label}
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            {title}
-          </h2>
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent">
+              {index} // {label}
+            </p>
+            <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-[2rem]">
+              {title}
+            </h2>
+          </div>
         </div>
       </FadeIn>
       {children}

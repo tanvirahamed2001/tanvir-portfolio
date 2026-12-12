@@ -15,6 +15,7 @@ export interface ExperienceItem {
   company: string;
   location?: string;
   period: string;
+  metric: string;
   bullets: string[];
   tags: string[];
   links?: ExperienceLink[];
@@ -27,6 +28,8 @@ export interface ProjectLink {
 
 export interface ProjectItem {
   id: string;
+  code: string;
+  metric: string;
   title: string;
   meta: string;
   hook: string;
@@ -54,6 +57,7 @@ export interface SiteContent {
   };
   nav: {
     brand: string;
+    brandShort: string;
     items: NavItem[];
     resume: {
       label: string;
@@ -61,9 +65,10 @@ export interface SiteContent {
     };
   };
   hero: {
+    badge: string;
     name: string;
     title: string;
-    tagline: string;
+    headline: string;
     location: string;
     primaryCta: {
       label: string;
@@ -78,6 +83,7 @@ export interface SiteContent {
   };
   about: {
     paragraphs: string[];
+    spokenLanguages: string[];
     facts: {
       label: string;
       value: string;
@@ -100,10 +106,12 @@ export interface SiteContent {
   contact: {
     heading: string;
     subcopy: string;
+    locationBanner: string;
     email: string;
     linkedinUrl: string;
     githubUrl: string;
-    footer: string;
+    footerLeft: string;
+    footerRight: string;
   };
 }
 
@@ -111,32 +119,34 @@ export const siteContent: SiteContent = {
   meta: {
     title: 'Tanvir Ahamed Himel | Software Engineer',
     description:
-      'Tanvir Ahamed Himel — Software Engineer specializing in AI/ML, RAG pipelines, Spark data engineering, and full-stack systems.',
+      'Tanvir Ahamed Himel — Software Engineer specializing in AI/ML, RAG pipelines, Spark data engineering, and real-time systems.',
   },
   nav: {
-    brand: 'TH',
+    brand: 'T.HIMEL // SOFTWARE_ENG',
+    brandShort: 'TH // SWE',
     items: [
-      { label: 'About', href: '#about', id: 'about' },
-      { label: 'Experience', href: '#experience', id: 'experience' },
-      { label: 'Projects', href: '#projects', id: 'projects' },
-      { label: 'Skills', href: '#skills', id: 'skills' },
-      { label: 'Contact', href: '#contact', id: 'contact' },
+      { label: '01.SYSTEMS', href: '#systems', id: 'systems' },
+      { label: '02.EXPERIENCE', href: '#experience', id: 'experience' },
+      { label: '03.STACK', href: '#stack', id: 'stack' },
+      { label: '04.TELEMETRY', href: '#telemetry', id: 'telemetry' },
+      { label: '05.ABOUT', href: '#about', id: 'about' },
+      { label: '06.UPLINK', href: '#contact', id: 'contact' },
     ],
     // TODO: add resume.pdf to /public/resume.pdf
     resume: {
-      label: 'Resume',
+      label: 'RESUME',
       href: '/resume.pdf',
     },
   },
   hero: {
+    badge: 'LIVE WEBGL SHADER // DRAG TO ORBIT',
     name: 'Tanvir Ahamed Himel',
     title: 'Software Engineer · AI/ML & Data',
-    tagline:
-      'I build reliable software that turns messy real-world data into something people can trust: from SAP-integrated shipment tracking to RAG pipelines and Spark analytics on 27M+ rows.',
+    headline: 'Systems that turn messy data into software people trust.',
     location: 'Calgary, AB · Open to relocation',
     primaryCta: {
-      label: 'View Projects',
-      href: '#projects',
+      label: 'Inspect Systems ↓',
+      href: '#systems',
     },
     // TODO: add resume.pdf to /public/resume.pdf
     resumeCta: {
@@ -151,11 +161,12 @@ export const siteContent: SiteContent = {
       "I'm a Computer Science graduate from the University of Calgary (2026). I like problems where the data is messy and the stakes are real: extracting fields from noisy scanned documents, keeping a distributed game alive when a server crashes, or helping a metal company track shipments from plant to customer. I care about clean, maintainable code, measurable results, and building things people actually use.",
       "Right now I'm building RAG and data extraction pipelines in an AI/ML externship in partnership with Pfizer, and experimenting with Amazon Kiro and Amazon Bedrock for AI-assisted development. I speak English, Bengali, Hindi, Urdu, and basic Arabic, and I've spent 4+ years tutoring, so I'm comfortable explaining technical work to anyone.",
     ],
+    spokenLanguages: ['English', 'Bengali', 'Hindi', 'Urdu', 'Basic Arabic'],
     facts: [
       { label: 'Education', value: 'BSc Computer Science · UCalgary (2026)' },
-      { label: 'Current Role', value: 'AI/ML Extern (Pfizer) & SWE (Sattar Metal)' },
-      { label: 'Location', value: 'Calgary, AB · Open to relocation' },
-      { label: 'Languages', value: 'English, Bengali, Hindi, Urdu, basic Arabic' },
+      { label: 'Active Roles', value: 'AI/ML Extern (Pfizer) · SWE (Sattar Metal)' },
+      { label: 'Base', value: 'Calgary, AB · Open to relocation' },
+      { label: 'Instruction', value: '4+ years tutoring (Mathnasium / IELTS)' },
     ],
   },
   experience: [
@@ -165,6 +176,7 @@ export const siteContent: SiteContent = {
       company: 'Extern (in partnership with Pfizer)',
       location: 'Remote',
       period: 'May 2026 to Present',
+      metric: 'OCR + RAG // CITED AUDIT',
       bullets: [
         'Compliance reviewers keyed vendor document data by hand; built Python OCR pipelines (PaddleOCR, Tesseract) that extract fields into validated records, replacing manual entry.',
         'Built a RAG assistant with LlamaIndex that answers with cited sources; benchmarked Mistral-7B against Phi-2 to choose a model that eliminated hallucinations in compliance audits.',
@@ -193,6 +205,7 @@ export const siteContent: SiteContent = {
       company: 'Sattar Metal Industries',
       location: 'Remote',
       period: 'Sep 2023 to Present',
+      metric: '100+ USERS // -17% LATENCY',
       bullets: [
         "The company couldn't track metal shipments from plant to customer; integrated IoT tracker data with SAP ERP through Java and Node.js REST APIs, giving logistics and warehouse teams live status for 100+ users on an $8M digital transformation program.",
         'Rewrote slow inventory and procurement queries against SAP data, cutting report generation time by 17%.',
@@ -205,6 +218,7 @@ export const siteContent: SiteContent = {
       role: 'Tutor',
       company: 'Mathnasium',
       period: '4+ years',
+      metric: '4+ YEARS // INSTRUCTION',
       bullets: ['English, IELTS, and Math instruction (Mathnasium).'],
       tags: [],
     },
@@ -212,6 +226,8 @@ export const siteContent: SiteContent = {
   projects: [
     {
       id: 'flarewatch',
+      code: 'SYS_01 // DATA & AI',
+      metric: '27M+ ROWS // 86% RF ACC',
       title: 'FlareWatch: Alberta Energy Emissions Intelligence',
       meta: 'Mar 2026 · Calgary Databricks AI Agent Hackathon',
       hook: 'Regulatory risk scoring for Alberta oil & gas operators on real Petrinex data.',
@@ -222,12 +238,12 @@ export const siteContent: SiteContent = {
       ],
       tags: ['Python', 'PySpark', 'Databricks', 'Delta Lake', 'MLflow', 'SQL', 'Genie AI'],
       featured: true,
-      links: [
-        { label: 'Code', url: 'https://github.com/tanvirahamed2001/FlareWatch' },
-      ],
+      links: [{ label: 'Code', url: 'https://github.com/tanvirahamed2001/FlareWatch' }],
     },
     {
       id: 'holdemnet',
+      code: 'SYS_02 // DISTRIBUTED',
+      metric: 'BULLY ELECTION // ZERO LOSS',
       title: 'HoldemNet: Fault-Tolerant Distributed Poker',
       meta: 'Jan 2025 to Apr 2025 · Distributed Systems Course Project',
       hook: "Multiplayer Texas Hold'em that survives server crashes mid-game.",
@@ -238,12 +254,12 @@ export const siteContent: SiteContent = {
       ],
       tags: ['Java', 'TCP Sockets', 'Concurrency', 'Replication', 'Leader Election'],
       featured: true,
-      links: [
-        { label: 'Code', url: 'https://github.com/tanvirahamed2001/Poker-Game' },
-      ],
+      links: [{ label: 'Code', url: 'https://github.com/tanvirahamed2001/Poker-Game' }],
     },
     {
       id: 'varkly',
+      code: 'SYS_03 // FULL-STACK AI',
+      metric: 'SERVERLESS // WHISPER VOICE',
       title: 'Varkly: VARK Learning Style Quiz',
       meta: 'Mar 2026 · ZOOTech Cursor Hackathon',
       hook: 'A 13-question quiz that turns your learning style into copy-ready AI prompts.',
@@ -260,6 +276,8 @@ export const siteContent: SiteContent = {
     },
     {
       id: 'uav-sensor-monitor',
+      code: 'SYS_04 // REAL-TIME C++',
+      metric: 'MULTITHREADED // MUTEX QUEUE',
       title: 'UAV Sensor Monitor & Fault Detection',
       meta: 'C++',
       hook: 'A real-time telemetry pipeline that detects faults and triggers failsafes.',
@@ -275,6 +293,8 @@ export const siteContent: SiteContent = {
     },
     {
       id: 'swifttrek',
+      code: 'SYS_05 // WEB SYSTEMS',
+      metric: '16 COMPONENTS // DOCKER',
       title: 'SwiftTrek: Travel Booking Web App',
       meta: 'Jan 2025 to Apr 2025 · SENG 513 Project',
       hook: 'One booking flow for hotels, cars, and transportation.',
@@ -284,12 +304,12 @@ export const siteContent: SiteContent = {
       ],
       tags: ['React', 'JavaScript', 'Firebase Auth', 'Firestore', 'Docker', 'Nginx'],
       featured: false,
-      links: [
-        { label: 'Code', url: 'https://github.com/dylandizon/swifttrek' },
-      ],
+      links: [{ label: 'Code', url: 'https://github.com/dylandizon/swifttrek' }],
     },
     {
       id: 'cinemagic',
+      code: 'SYS_06 // INTERFACE & UX',
+      metric: 'FIGMA → REACT // LIVE UI',
       title: 'CineMagic: Indie Theatre Ticket Booking',
       meta: 'Sep 2023 to Dec 2023 · HCI Course Project',
       hook: 'Discovery and ticketing for an independent Calgary theatre.',
@@ -305,7 +325,7 @@ export const siteContent: SiteContent = {
     },
   ],
   moreOnGithub: {
-    label: 'More on GitHub →',
+    label: 'More on GitHub ↗',
     url: 'https://github.com/tanvirahamed2001',
   },
   skills: [
@@ -361,10 +381,12 @@ export const siteContent: SiteContent = {
   contact: {
     heading: "Let's build something.",
     subcopy:
-      'Open to new-grad software engineering, AI/ML, and data roles. Calgary-based, open to relocation and remote.',
+      'Open to new-grad software engineering, AI/ML, and data roles.',
+    locationBanner: 'CALGARY, AB // OPEN TO RELOCATION & REMOTE',
     email: 'ahmtanvir02@gmail.com',
     linkedinUrl: 'https://linkedin.com/in/tanvir-ahamed-himel',
     githubUrl: 'https://github.com/tanvirahamed2001',
-    footer: '© 2026 Tanvir Ahamed Himel · Built with React & Tailwind',
+    footerLeft: '© 2026 Tanvir Ahamed Himel',
+    footerRight: 'RAW WEBGL GLSL // REACT + TYPESCRIPT',
   },
 };
