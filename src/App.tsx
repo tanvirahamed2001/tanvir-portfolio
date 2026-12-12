@@ -14,6 +14,7 @@ export function App() {
   const [fps, setFps] = useState(60);
   const [appReady, setAppReady] = useState(false);
   const panRatioRef = useRef(0.5);
+  const stageRef = useRef<HTMLDivElement>(null);
   const scrollAnimRafRef = useRef<number>(0);
 
   const { normalizedRef } = useCursorDynamics({
@@ -112,6 +113,34 @@ export function App() {
 
   useEffect(() => {
     let lastViewportW = window.innerWidth;
+    let wasWideStage = document.documentElement.scrollWidth - window.innerWidth > 4;
+
+    function syncHorizontalPosition(forceCenterOnWideEntry: boolean) {
+      const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const isWideStage = maxX > 4;
+
+      if (isWideStage) {
+        if (forceCenterOnWideEntry && !wasWideStage) {
+          panRatioRef.current = 0.5;
+        }
+        window.dispatchEvent(
+          new CustomEvent('portfolio:programmatic-scroll', { detail: 250 }),
+        );
+        window.scrollTo({
+          left: Math.round(maxX * panRatioRef.current),
+          top: window.scrollY,
+          behavior: 'instant' as ScrollBehavior,
+        });
+      } else if (window.scrollX !== 0) {
+        window.scrollTo({
+          left: 0,
+          top: window.scrollY,
+          behavior: 'instant' as ScrollBehavior,
+        });
+      }
+
+      wasWideStage = isWideStage;
+    }
 
     function onScrollPanTrack() {
       if (window.innerWidth !== lastViewportW) return;
@@ -123,22 +152,14 @@ export function App() {
 
     function onViewportResize() {
       lastViewportW = window.innerWidth;
-      window.requestAnimationFrame(() => {
-        const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-        if (maxX > 0) {
-          window.scrollTo({
-            left: Math.round(maxX * panRatioRef.current),
-            top: window.scrollY,
-            behavior: 'instant' as ScrollBehavior,
-          });
-        } else if (window.scrollX !== 0) {
-          window.scrollTo({
-            left: 0,
-            top: window.scrollY,
-            behavior: 'instant' as ScrollBehavior,
-          });
-        }
-      });
+      window.requestAnimationFrame(() => syncHorizontalPosition(true));
+    }
+
+    const stageObserver = stageRef.current
+      ? new ResizeObserver(() => syncHorizontalPosition(true))
+      : null;
+    if (stageRef.current && stageObserver) {
+      stageObserver.observe(stageRef.current);
     }
 
     function onKeyDown(e: KeyboardEvent) {
@@ -190,6 +211,7 @@ export function App() {
     document.addEventListener('click', onAnchorClick);
 
     return () => {
+      stageObserver?.disconnect();
       if (scrollAnimRafRef.current) {
         window.cancelAnimationFrame(scrollAnimRafRef.current);
       }
@@ -215,7 +237,7 @@ export function App() {
       <div className={appReady ? 'app-ready' : ''}>
         <Navbar fps={fps} />
 
-        <div className="spatial-stage relative min-h-dvh-safe">
+        <div ref={stageRef} className="spatial-stage relative min-h-dvh-safe">
           {/* Outer lateral wing orbit telemetry markers */}
           <div
             aria-hidden="true"
