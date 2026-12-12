@@ -38,19 +38,28 @@ export function App() {
   }, []);
 
   useLayoutEffect(() => {
-    const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-    if (maxX > 0) {
-      window.scrollTo({
-        left: Math.round(maxX / 2),
-        top: window.scrollY,
-        behavior: 'instant' as ScrollBehavior,
-      });
-      panRatioRef.current = 0.5;
+    function centerHorizontally() {
+      const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      if (maxX > 0) {
+        window.scrollTo({
+          left: Math.round(maxX / 2),
+          top: window.scrollY,
+          behavior: 'instant' as ScrollBehavior,
+        });
+        panRatioRef.current = 0.5;
+      }
     }
+
+    centerHorizontally();
+    const rafId = window.requestAnimationFrame(centerHorizontally);
+    return () => window.cancelAnimationFrame(rafId);
   }, []);
 
   useEffect(() => {
+    let lastViewportW = window.innerWidth;
+
     function onScrollPanTrack() {
+      if (window.innerWidth !== lastViewportW) return;
       const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
       if (maxX > 4) {
         panRatioRef.current = Math.min(1, Math.max(0, window.scrollX / maxX));
@@ -58,14 +67,17 @@ export function App() {
     }
 
     function onViewportResize() {
-      const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      if (maxX > 0) {
-        window.scrollTo({
-          left: Math.round(maxX * panRatioRef.current),
-          top: window.scrollY,
-          behavior: 'instant' as ScrollBehavior,
-        });
-      }
+      lastViewportW = window.innerWidth;
+      window.requestAnimationFrame(() => {
+        const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        if (maxX > 0) {
+          window.scrollTo({
+            left: Math.round(maxX * panRatioRef.current),
+            top: window.scrollY,
+            behavior: 'instant' as ScrollBehavior,
+          });
+        }
+      });
     }
 
     function onKeyDown(e: KeyboardEvent) {

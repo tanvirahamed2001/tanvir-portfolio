@@ -31,18 +31,16 @@
 }
 
 @layer base {
-  html,
-  body {
-    background-color: var(--bg);
-    overflow-x: auto;
-    overflow-y: auto;
-    overscroll-behavior-x: contain;
-  }
-
   html {
+    background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
     color-scheme: dark;
+    overscroll-behavior-x: contain;
+  }
+
+  body {
+    background-color: var(--bg);
   }
 
   .min-h-dvh-safe {
