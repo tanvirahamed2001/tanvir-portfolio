@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { Github, Linkedin } from 'lucide-react';
 import { siteContent } from '../../data/content';
@@ -6,7 +6,7 @@ import { StarButton } from '../ui/StarButton';
 
 interface GlobeHeroProps {
   onFpsUpdate: (fps: number) => void;
-  onReady: () => void;
+  cursorParallaxRef?: RefObject<{ x: number; y: number }>;
 }
 
 const VERTEX_SHADER = `
@@ -22,6 +22,7 @@ const FRAGMENT_SHADER = `
   uniform float u_time;
   uniform vec2 u_rot;
   uniform float u_mode;
+  uniform vec2 u_parallax;
 
   float hash(vec3 p) {
     p = fract(p * 0.3183099 + 0.1);
@@ -68,12 +69,13 @@ const FRAGMENT_SHADER = `
     vec2 offset = u_res.x > 880.0 ? vec2(0.36, -0.02) : vec2(0.0, 0.08);
     uv -= offset;
 
-    vec3 ro = vec3(0.0, 0.0, 3.55);
-    vec3 rd = normalize(vec3(uv, -1.42));
+    // Dynamic 3D camera shift with cursor sensitivity
+    vec3 ro = vec3(u_parallax.x * 0.24, -u_parallax.y * 0.24, 3.55);
+    vec3 rd = normalize(vec3(uv - u_parallax * 0.05, -1.42));
 
-    // Starfield backdrop
+    // Starfield moves at a deeper parallax plane
     vec3 bgCol = vec3(0.015, 0.024, 0.039);
-    float starHash = hash(floor(vec3(uv * 220.0, 1.0)));
+    float starHash = hash(floor(vec3((uv + u_parallax * 0.035) * 220.0, 1.0)));
     if (starHash > 0.994) {
       bgCol += vec3(0.35, 0.55, 0.85) * (starHash - 0.994) * 140.0;
     }
@@ -186,9 +188,11 @@ const SHADER_MODES = [
   { mode: 2, label: 'THERMAL' },
 ] as const;
 
-export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
+export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const modeRef = useRef(0);
+  const parallaxRef = useRef(cursorParallaxRef);
+  parallaxRef.current = cursorParallaxRef;
   const shouldReduceMotion = useReducedMotion();
 
   const [shaderMode, setShaderMode] = useState(0);
@@ -204,15 +208,11 @@ export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) {
-      onReady();
-      return;
-    }
+    if (!canvas) return;
 
     const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
     if (!gl) {
       setWebglFailed(true);
-      onReady();
       return;
     }
 
@@ -247,7 +247,6 @@ export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
 
     if (!vs || !fs || !program) {
       setWebglFailed(true);
-      onReady();
       return;
     }
 
@@ -257,7 +256,6 @@ export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       setWebglFailed(true);
-      onReady();
       return;
     }
 
@@ -279,6 +277,7 @@ export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
     const uTime = gl.getUniformLocation(program, 'u_time');
     const uRot = gl.getUniformLocation(program, 'u_rot');
     const uMode = gl.getUniformLocation(program, 'u_mode');
+    const uParallax = gl.getUniformLocation(program, 'u_parallax');
 
     function resize() {
       if (!canvas || !gl) return;
@@ -319,15 +318,17 @@ export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
 
     function drawSingleFrame(now: number) {
       if (!gl || !canvas) return;
+      const px = parallaxRef.current?.current?.x ?? 0;
+      const py = parallaxRef.current?.current?.y ?? 0;
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, now * 0.001);
       gl.uniform2f(uRot, rotX, rotY);
       gl.uniform1f(uMode, modeRef.current);
+      gl.uniform2f(uParallax, px, py);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
     drawSingleFrame(performance.now());
-    onReady();
 
     function render(now: number) {
       if (!document.hidden) {
@@ -366,7 +367,7 @@ export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
       canvas.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
     };
-  }, [onFpsUpdate, onReady, shouldReduceMotion]);
+  }, [onFpsUpdate, shouldReduceMotion]);
 
   return (
     <section
@@ -394,31 +395,35 @@ export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
       <div className="hero-scrim pointer-events-none absolute inset-0 z-[2]" aria-hidden="true" />
 
       <div className="relative z-[3] mx-auto w-full max-w-[1180px] px-6 pointer-events-none">
-        <div className="max-w-[610px]">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-accent/25 bg-accent/[0.08] px-3 py-1 font-mono text-xs text-accent">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-            <span>{hero.badge}</span>
+        <div className="hero-content max-w-[610px]">
+          <div className="reveal-item delay-1">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-accent/25 bg-accent/[0.08] px-3 py-1 font-mono text-xs text-accent">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+              <span>{hero.badge}</span>
+            </div>
+
+            <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary sm:text-[13px]">
+              {hero.name} · <span className="text-accent">{hero.title}</span>
+            </p>
           </div>
 
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary sm:text-[13px]">
-            {hero.name} · <span className="text-accent">{hero.title}</span>
-          </p>
-
-          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.75rem]">
+          <h1 className="reveal-item delay-2 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.75rem]">
             {hero.headline}
           </h1>
 
-          <p className="mt-5 max-w-[540px] text-base leading-relaxed text-ink-secondary sm:text-[1.08rem]">
-            I build reliable software across{' '}
-            <strong className="font-medium text-ink">SAP-integrated enterprise APIs</strong>,{' '}
-            <strong className="font-medium text-ink">OCR &amp; cited RAG pipelines</strong>, and{' '}
-            <strong className="font-medium text-ink">Spark analytics on 27M+ rows</strong> — BSc
-            Computer Science, University of Calgary (2026).
-          </p>
+          <div className="reveal-item delay-3">
+            <p className="mt-5 max-w-[540px] text-base leading-relaxed text-ink-secondary sm:text-[1.08rem]">
+              I build reliable software across{' '}
+              <strong className="font-medium text-ink">SAP-integrated enterprise APIs</strong>,{' '}
+              <strong className="font-medium text-ink">OCR &amp; cited RAG pipelines</strong>, and{' '}
+              <strong className="font-medium text-ink">Spark analytics on 27M+ rows</strong> — BSc
+              Computer Science, University of Calgary (2026).
+            </p>
 
-          <p className="mt-3 font-mono text-xs text-ink-muted">{hero.location}</p>
+            <p className="mt-3 font-mono text-xs text-ink-muted">{hero.location}</p>
+          </div>
 
-          <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3">
+          <div className="reveal-item delay-4 pointer-events-auto mt-8 flex flex-wrap items-center gap-3">
             <StarButton href={hero.primaryCta.href}>{hero.primaryCta.label}</StarButton>
 
             <a
@@ -445,7 +450,7 @@ export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
       </div>
 
       {/* Interactive 3D Globe HUD */}
-      <div className="pointer-events-none absolute bottom-6 left-6 right-6 z-[4] flex flex-col items-start gap-2.5 md:left-auto md:right-7 md:items-end">
+      <div className="globe-hud pointer-events-none absolute bottom-6 left-6 right-6 z-[4] flex flex-col items-start gap-2.5 md:left-auto md:right-7 md:items-end">
         <div className="rounded-md border border-white/[0.08] bg-[#04060a]/80 px-3 py-1.5 font-mono text-[11px] text-ink-secondary backdrop-blur-md">
           ORBIT: <span className="tabular-nums text-accent">{coords.lat}&deg;, {coords.lon}&deg;</span> // DRAG GLOBE
         </div>

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { BootLoader } from './components/BootLoader';
 import { Navbar } from './components/layout/Navbar';
 import { GlobeHero } from './components/sections/GlobeHero';
 import { Projects } from './components/sections/Projects';
@@ -7,20 +8,26 @@ import { Skills } from './components/sections/Skills';
 import { CodingStats } from './components/sections/CodingStats';
 import { About } from './components/sections/About';
 import { ContactFooter } from './components/sections/ContactFooter';
-import { LoadingScreen } from './components/ui/LoadingScreen';
 import { StarfieldBackground } from './components/ui/StarfieldBackground';
+import { useCursorDynamics } from './hooks/useCursorDynamics';
 
 export function App() {
   const [fps, setFps] = useState(60);
-  const [globeReady, setGlobeReady] = useState(false);
+  const [appReady, setAppReady] = useState(false);
 
-  const handleReady = useCallback(() => {
-    setGlobeReady(true);
+  const { normalizedRef, reticleRef } = useCursorDynamics({
+    sensitivity: 1.15,
+    damping: 0.08,
+  });
+
+  const handleBootComplete = useCallback(() => {
+    setAppReady(true);
   }, []);
 
   return (
     <div className="relative min-h-screen bg-canvas text-ink">
-      <LoadingScreen ready={globeReady} />
+      <BootLoader onComplete={handleBootComplete} />
+      <div ref={reticleRef} className="hud-reticle" aria-hidden="true" />
       <StarfieldBackground />
 
       <a
@@ -30,18 +37,20 @@ export function App() {
         Skip to main content
       </a>
 
-      <Navbar fps={fps} />
+      <div className={appReady ? 'app-ready' : ''}>
+        <Navbar fps={fps} />
 
-      <main id="main-content" className="relative z-10">
-        <GlobeHero onFpsUpdate={setFps} onReady={handleReady} />
-        <Projects />
-        <Experience />
-        <Skills />
-        <CodingStats />
-        <About />
-      </main>
+        <main id="main-content" className="relative z-10">
+          <GlobeHero onFpsUpdate={setFps} cursorParallaxRef={normalizedRef} />
+          <Projects />
+          <Experience />
+          <Skills />
+          <CodingStats />
+          <About />
+        </main>
 
-      <ContactFooter />
+        <ContactFooter />
+      </div>
     </div>
   );
 }
