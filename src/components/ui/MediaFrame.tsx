@@ -54,17 +54,20 @@ export function MediaFrame({
           loop
           muted
           playsInline
-          preload="metadata"
+          preload="auto"
           poster={src}
           aria-label={alt}
+          src={videoSources?.length === 1 ? videoSources[0]?.src : undefined}
           onError={() => setVideoFailed(true)}
           className={`relative z-10 h-full w-full ${
             fit === 'contain' ? 'object-contain' : 'object-cover'
           } ${imgClassName}`}
         >
-          {videoSources?.map((source) => (
-            <source key={source.src} src={source.src} type={source.type} />
-          ))}
+          {videoSources && videoSources.length > 1
+            ? videoSources.map((source) => (
+                <source key={source.src} src={source.src} type={source.type} />
+              ))
+            : null}
         </video>
       ) : imgFailed ? (
         <div className="relative z-10 flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(56,189,248,0.12),transparent_70%)] p-4 text-center">

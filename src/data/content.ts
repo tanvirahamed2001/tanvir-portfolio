@@ -287,8 +287,7 @@ export const siteContent: SiteContent = {
       signature: 'METAMORPHOSIS // SUNDER',
       image: '/images/about/terrorblade-arcana.jpg',
       videos: [
-        { src: '/videos/terrorblade-arcana.mov', type: 'video/mp4; codecs="hvc1"' },
-        { src: '/videos/terrorblade-arcana.webm', type: 'video/webm' },
+        { src: '/videos/terrorblade-sunder.mp4', type: 'video/mp4' },
       ],
     },
   },
