@@ -331,12 +331,12 @@ export function AboutSection() {
         </div>
       </FadeIn>
 
-      {/* Sub-Section 04 — Video Games */}
+      {/* Sub-Section 04 — Virtual Adventures */}
       <FadeIn delay={0.11} className="mt-14">
         <div id="hobby-gaming" className="mb-5 flex items-center gap-2.5">
           <Gamepad2 className="h-4 w-4 text-rose-400" aria-hidden="true" />
           <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-rose-300">
-            SUB_04 // VIDEO GAMES — FAVORITE VIDEO GAME
+            SUB_04 // VIRTUAL ADVENTURES
           </h3>
         </div>
 
@@ -359,7 +359,7 @@ export function AboutSection() {
             <div className="lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                 <span className="rounded border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-rose-300">
-                  FAVORITE VIDEO GAME
+                  VIRTUAL ADVENTURES
                 </span>
                 <span className="rounded border border-accent/35 bg-accent/10 px-2.5 py-0.5 text-accent">
                   MOBA // COMPETITIVE
@@ -376,7 +376,7 @@ export function AboutSection() {
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <div className="rounded-lg border border-white/[0.08] bg-[#04060a]/80 p-3">
                   <p className="font-mono text-[9px] uppercase tracking-wider text-ink-muted">
-                    Favorite Video Game
+                    Virtual Adventure
                   </p>
                   <p className="mt-0.5 font-mono text-xs font-semibold text-ink">
                     {gaming.game}

@@ -206,7 +206,7 @@ export const siteContent: SiteContent = {
       { label: 'Football', href: '#hobby-football' },
       { label: 'Traveling', href: '#hobby-travel' },
       { label: 'Anime', href: '#hobby-anime' },
-      { label: 'Video Games', href: '#hobby-gaming' },
+      { label: 'Virtual Adventures', href: '#hobby-gaming' },
     ],
     facts: [
       { label: 'Education', value: 'BSc Computer Science · UCalgary (2026)' },

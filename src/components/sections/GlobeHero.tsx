@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { Github, Linkedin } from 'lucide-react';
 import { siteContent } from '../../data/content';
 import { StarButton } from '../ui/StarButton';
@@ -199,11 +199,6 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
   const [webglFailed, setWebglFailed] = useState(false);
 
   const { hero } = siteContent;
-  const { scrollY } = useScroll();
-  const smoothHeroScroll = useSpring(scrollY, { stiffness: 170, damping: 22, mass: 0.28 });
-  const heroZoomScale = useTransform(smoothHeroScroll, [0, 560], [1, 1.24]);
-  const heroZoomY = useTransform(smoothHeroScroll, [0, 560], [0, -32]);
-  const heroZoomOpacity = useTransform(smoothHeroScroll, [0, 560], [1, 0.18]);
 
   function selectMode(mode: number) {
     setShaderMode(mode);
@@ -224,8 +219,8 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     let rotY = -1.98;
     let targetRotX = 0.62;
     let targetRotY = -1.98;
-    let curZoom = 3.65;
-    let targetZoom = 3.65;
+    let curZoom = 5.6;
+    let targetZoom = 5.6;
     let isDragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -288,16 +283,18 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
 
     function onScroll() {
       if (shouldReduceMotion) {
-        targetZoom = 3.65;
+        targetZoom = 5.6;
         return;
       }
-      const denom = Math.max(window.innerHeight * 0.85, 420);
-      const t = Math.min(1, Math.max(0, window.scrollY / denom));
-      targetZoom = 3.65 - t * 2.03;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      targetZoom = 5.6 - progress * 4.22;
     }
 
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    const bodyObserver = new ResizeObserver(() => onScroll());
+    bodyObserver.observe(document.body);
 
     function resize() {
       if (!canvas || !gl) return;
@@ -358,7 +355,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
         }
         rotX += (targetRotX - rotX) * 0.08;
         rotY += (targetRotY - rotY) * 0.08;
-        curZoom += (targetZoom - curZoom) * 0.095;
+        curZoom += (targetZoom - curZoom) * 0.085;
 
         drawSingleFrame(now);
 
@@ -385,6 +382,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
+      bodyObserver.disconnect();
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
@@ -395,12 +393,12 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
   return (
     <section
       id="top"
-      className="relative flex min-h-screen items-center overflow-hidden border-b border-white/[0.08] pb-24 pt-24 sm:pb-16"
+      className="pointer-events-none relative flex min-h-screen items-center border-b border-white/[0.08] pb-24 pt-24 sm:pb-16"
     >
       {webglFailed ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1]"
+          className="pointer-events-none fixed inset-0 z-0 h-screen w-screen"
           style={{
             background:
               'radial-gradient(circle at 72% 48%, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.08) 38%, #04060a 72%)',
@@ -410,21 +408,18 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
         <canvas
           ref={canvasRef}
           aria-label="Interactive 3D WebGL Globe — drag to orbit"
-          className="absolute inset-0 z-[1] h-full w-full cursor-grab active:cursor-grabbing"
+          style={{ touchAction: 'pan-y' }}
+          className="pointer-events-auto fixed inset-0 z-0 h-screen w-screen cursor-grab active:cursor-grabbing"
         />
       )}
 
-      {/* Left scrim for razor-sharp copy contrast */}
-      <div className="hero-scrim pointer-events-none absolute inset-0 z-[2]" aria-hidden="true" />
+      {/* Subtle fixed radial scrim so content stays readable over the live globe */}
+      <div
+        className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(circle_at_50%_50%,rgba(4,6,10,0.38)_0%,rgba(4,6,10,0.62)_100%)]"
+        aria-hidden="true"
+      />
 
-      <motion.div
-        style={
-          shouldReduceMotion
-            ? undefined
-            : { scale: heroZoomScale, y: heroZoomY, opacity: heroZoomOpacity }
-        }
-        className="relative z-[3] mx-auto w-full max-w-[1180px] px-6 pointer-events-none"
-      >
+      <div className="pointer-events-none relative z-10 mx-auto w-full max-w-[1180px] px-6">
         <div className="hero-content mx-auto flex max-w-3xl flex-col items-center text-center">
           <h1 className="reveal-item delay-1 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4.25rem]">
             {hero.name}
@@ -467,10 +462,10 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
             </a>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Interactive 3D Globe HUD */}
-      <div className="globe-hud pointer-events-none absolute bottom-6 left-6 right-6 z-[4] flex flex-col items-start gap-2.5 md:left-auto md:right-7 md:items-end">
+      <div className="globe-hud pointer-events-none absolute bottom-6 left-6 right-6 z-10 flex flex-col items-start gap-2.5 md:left-auto md:right-7 md:items-end">
         <div className="rounded-md border border-white/[0.08] bg-[#04060a]/80 px-3 py-1.5 font-mono text-[11px] text-ink-secondary backdrop-blur-md">
           ORBIT: <span className="tabular-nums text-accent">{coords.lat}&deg;, {coords.lon}&deg;</span> // DRAG GLOBE
         </div>

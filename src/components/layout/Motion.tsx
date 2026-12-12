@@ -1,13 +1,13 @@
-import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import type { ReactNode } from 'react';
 
 interface FadeInProps {
   children: ReactNode;
-  className?: string;
   delay?: number;
+  className?: string;
 }
 
-export function FadeIn({ children, className, delay = 0 }: FadeInProps) {
+export function FadeIn({ children, delay = 0, className }: FadeInProps) {
   const shouldReduceMotion = useReducedMotion();
 
   if (shouldReduceMotion) {
@@ -16,17 +16,11 @@ export function FadeIn({ children, className, delay = 0 }: FadeInProps) {
 
   return (
     <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-50px' }}
+      transition={{ duration: 0.3, ease: 'easeOut', delay }}
       className={className}
-      initial={{ opacity: 0, scale: 0.86, y: 28 }}
-      whileInView={{ opacity: 1, scale: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.1, margin: '-30px' }}
-      transition={{
-        type: 'spring',
-        stiffness: 250,
-        damping: 22,
-        mass: 0.65,
-        delay,
-      }}
     >
       {children}
     </motion.div>
@@ -47,9 +41,9 @@ export function HoverCard({ children, className }: HoverCardProps) {
 
   return (
     <motion.div
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
       className={className}
-      whileHover={{ scale: 1.02, y: -4 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 20 }}
     >
       {children}
     </motion.div>

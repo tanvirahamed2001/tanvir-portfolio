@@ -8,7 +8,6 @@ import { Skills } from './components/sections/Skills';
 import { CodingStats } from './components/sections/CodingStats';
 import { AboutSection } from './components/sections/AboutSection';
 import { ContactFooter } from './components/sections/ContactFooter';
-import { StarfieldBackground } from './components/ui/StarfieldBackground';
 import { useCursorDynamics } from './hooks/useCursorDynamics';
 
 export function App() {
@@ -28,7 +27,6 @@ export function App() {
     <div className="relative min-h-screen bg-canvas text-ink">
       <BootLoader onComplete={handleBootComplete} />
       <div ref={reticleRef} className="hud-reticle" aria-hidden="true" />
-      <StarfieldBackground />
 
       <a
         href="#main-content"
@@ -40,7 +38,7 @@ export function App() {
       <div className={appReady ? 'app-ready' : ''}>
         <Navbar fps={fps} />
 
-        <main id="main-content" className="relative z-10">
+        <main id="main-content" className="relative">
           <GlobeHero onFpsUpdate={setFps} cursorParallaxRef={normalizedRef} />
           <Projects />
           <Experience />
