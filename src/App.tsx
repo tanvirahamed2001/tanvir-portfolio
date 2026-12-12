@@ -113,37 +113,32 @@ export function App() {
 
   useEffect(() => {
     let lastViewportW = window.innerWidth;
-    let wasWideStage = document.documentElement.scrollWidth - window.innerWidth > 4;
+    let isResizing = false;
+    let resizeTimer = 0;
 
-    function syncHorizontalPosition(forceCenterOnWideEntry: boolean) {
+    function syncHorizontalPosition() {
+      isResizing = true;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        isResizing = false;
+      }, 220);
+
+      lastViewportW = window.innerWidth;
       const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const isWideStage = maxX > 4;
-
-      if (isWideStage) {
-        if (forceCenterOnWideEntry && !wasWideStage) {
-          panRatioRef.current = 0.5;
-        }
+      if (maxX > 0) {
         window.dispatchEvent(
-          new CustomEvent('portfolio:programmatic-scroll', { detail: 250 }),
+          new CustomEvent('portfolio:programmatic-scroll', { detail: 350 }),
         );
         window.scrollTo({
           left: Math.round(maxX * panRatioRef.current),
           top: window.scrollY,
           behavior: 'instant' as ScrollBehavior,
         });
-      } else if (window.scrollX !== 0) {
-        window.scrollTo({
-          left: 0,
-          top: window.scrollY,
-          behavior: 'instant' as ScrollBehavior,
-        });
       }
-
-      wasWideStage = isWideStage;
     }
 
     function onScrollPanTrack() {
-      if (window.innerWidth !== lastViewportW) return;
+      if (isResizing || window.innerWidth !== lastViewportW) return;
       const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
       if (maxX > 4) {
         panRatioRef.current = Math.min(1, Math.max(0, window.scrollX / maxX));
@@ -151,12 +146,11 @@ export function App() {
     }
 
     function onViewportResize() {
-      lastViewportW = window.innerWidth;
-      window.requestAnimationFrame(() => syncHorizontalPosition(true));
+      syncHorizontalPosition();
     }
 
     const stageObserver = stageRef.current
-      ? new ResizeObserver(() => syncHorizontalPosition(true))
+      ? new ResizeObserver(() => syncHorizontalPosition())
       : null;
     if (stageRef.current && stageObserver) {
       stageObserver.observe(stageRef.current);
@@ -211,6 +205,7 @@ export function App() {
     document.addEventListener('click', onAnchorClick);
 
     return () => {
+      window.clearTimeout(resizeTimer);
       stageObserver?.disconnect();
       if (scrollAnimRafRef.current) {
         window.cancelAnimationFrame(scrollAnimRafRef.current);
@@ -241,18 +236,18 @@ export function App() {
           {/* Outer lateral wing orbit telemetry markers */}
           <div
             aria-hidden="true"
-            className="spatial-wing pointer-events-none absolute inset-y-0 left-3 z-[2] select-none sm:left-6"
+            className="spatial-wing pointer-events-none absolute inset-y-0 left-2.5 z-[2] select-none sm:left-6"
           >
-            <div className="sticky top-24 font-mono text-[10px] tracking-[0.16em] text-accent/55">
+            <div className="sticky top-24 font-mono text-[9px] tracking-[0.16em] text-accent/55 sm:text-[10px]">
               WEST SECTOR // -77&deg; ORBIT
             </div>
           </div>
 
           <div
             aria-hidden="true"
-            className="spatial-wing pointer-events-none absolute inset-y-0 right-3 z-[2] select-none sm:right-6"
+            className="spatial-wing pointer-events-none absolute inset-y-0 right-2.5 z-[2] select-none sm:right-6"
           >
-            <div className="sticky top-24 font-mono text-[10px] tracking-[0.16em] text-accent/55">
+            <div className="sticky top-24 font-mono text-[9px] tracking-[0.16em] text-accent/55 sm:text-[10px]">
               EAST SECTOR // +77&deg; ORBIT
             </div>
           </div>

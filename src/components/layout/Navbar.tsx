@@ -84,13 +84,13 @@ export function Navbar({ fps }: NavbarProps) {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-[#04060a]/85 backdrop-blur-md">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 lg:px-8"
+        className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:h-16 sm:px-6 lg:px-8"
       >
         {/* Left: ambient music icon button + compact FPS pill (keeps top-right clear) */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2.5 justify-self-start">
           <AudioToggle />
           <span
-            className="hidden rounded-md border border-white/10 bg-surface px-2.5 py-1 font-mono text-[11px] tabular-nums text-ink-secondary sm:inline-flex"
+            className="hidden rounded-md border border-white/10 bg-surface px-2.5 py-1 font-mono text-[11px] tabular-nums text-ink-secondary sm:max-md:inline-flex lg:inline-flex"
             aria-label="Renderer framerate"
           >
             <span className="text-ink">{fps}</span>
@@ -99,28 +99,30 @@ export function Navbar({ fps }: NavbarProps) {
         </div>
 
         {/* Centered Tablet & Desktop nav links */}
-        <ul className="hidden items-center md:flex md:gap-3 lg:gap-6">
-          {siteContent.nav.items.map((item) => {
-            const isActive = activeId === item.id;
-            return (
-              <li key={item.id}>
-                <a
-                  href={item.href}
-                  className={`font-mono text-[11px] transition lg:text-xs ${
-                    isActive ? 'text-accent' : 'text-ink-secondary hover:text-accent'
-                  }`}
-                >
-                  <span className="mr-1 text-[10px] opacity-55">{item.prefix}</span>
-                  <span>{item.label}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="justify-self-center">
+          <div className="md:hidden" aria-hidden="true" />
+          <ul className="hidden items-center whitespace-nowrap md:flex md:gap-3.5 lg:gap-6">
+            {siteContent.nav.items.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={item.href}
+                    className={`font-mono text-[11px] transition lg:text-xs ${
+                      isActive ? 'text-accent' : 'text-ink-secondary hover:text-accent'
+                    }`}
+                  >
+                    <span className="mr-1 text-[10px] opacity-55">{item.prefix}</span>
+                    <span>{item.label}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-        {/* Right: mobile drawer toggle below md; balanced spacer on lg+ */}
-        <div className="flex items-center">
-          <div className="hidden lg:block lg:w-20" aria-hidden="true" />
+        {/* Right: mobile drawer toggle below md; empty on md+ */}
+        <div className="flex items-center justify-self-end">
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}

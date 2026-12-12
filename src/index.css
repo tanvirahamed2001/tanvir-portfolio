@@ -64,34 +64,30 @@
   }
 
   .spatial-stage {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: clip;
+    width: 164vw;
+    min-width: 164vw;
   }
 
   .stage-container {
-    width: 100%;
+    width: min(92vw, 1380px);
     max-width: 1380px;
   }
 
   .spatial-wing {
-    display: none;
+    display: block;
   }
 
-  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  @media (min-width: 640px) {
+    .spatial-stage {
+      width: 160vw;
+      min-width: 160vw;
+    }
+  }
+
+  @media (min-width: 1024px) {
     .spatial-stage {
       width: 156vw;
-      max-width: none;
-      overflow-x: visible;
-    }
-
-    .stage-container {
-      width: 92vw;
-      max-width: 1380px;
-    }
-
-    .spatial-wing {
-      display: block;
+      min-width: 156vw;
     }
   }
 

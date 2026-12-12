@@ -231,10 +231,8 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     }
 
     function getBaseZoom() {
-      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-      if (aspect < 0.68) return 4.45;
-      if (aspect < 1.05) return 3.85;
-      return 3.45;
+      const t = Math.min(1, Math.max(0, (window.innerWidth - 360) / 920));
+      return 4.35 - t * 0.9;
     }
 
     let rotX = 0.62;
@@ -248,7 +246,6 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     let curZoom = getBaseZoom();
     let targetZoom = curZoom;
     let isDragging = false;
-    let activePointerType = '';
     let lastX = 0;
     let lastY = 0;
     let lastResizeW = 0;
@@ -337,8 +334,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       const ch = canvas.clientHeight;
       if (cw <= 0 || ch <= 0) return;
 
-      // Ignore minor mobile URL-bar height shifts (<120px) so scrolling never stalls WebGL
-      if (lastResizeW === cw && Math.abs(ch - lastResizeH) < 120) {
+      if (lastResizeW === cw && lastResizeH === ch) {
         return;
       }
 
@@ -346,10 +342,11 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       lastResizeH = ch;
       const maxDpr = window.innerWidth < 1024 ? 1.0 : 1.25;
       const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-      canvas.width = cw * dpr;
-      canvas.height = ch * dpr;
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
       targetZoom = getBaseZoom();
+      curZoom = targetZoom;
       onScroll();
     }
 
@@ -357,14 +354,11 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     window.addEventListener('resize', resize);
 
     function onPointerDown(e: PointerEvent) {
-      if (!canvas) return;
+      if (!canvas || e.pointerType !== 'mouse') return;
       isDragging = true;
-      activePointerType = e.pointerType;
       lastX = e.clientX;
       lastY = e.clientY;
-      if (e.pointerType === 'mouse') {
-        canvas.setPointerCapture(e.pointerId);
-      }
+      canvas.setPointerCapture(e.pointerId);
     }
 
     function onPointerMove(e: PointerEvent) {
@@ -373,14 +367,8 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       const dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
-
-      if (activePointerType === 'mouse') {
-        targetRotY += dx * 0.006;
-        targetRotX = Math.max(-1.2, Math.min(1.2, targetRotX + dy * 0.006));
-      } else if (Math.abs(dx) > Math.abs(dy) * 1.3) {
-        // Horizontal touch swipe spins globe azimuth smoothly without fighting vertical scroll
-        targetRotY += dx * 0.005;
-      }
+      targetRotY += dx * 0.006;
+      targetRotX = Math.max(-1.2, Math.min(1.2, targetRotX + dy * 0.006));
     }
 
     function onPointerUp() {
@@ -417,13 +405,12 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
         }
         const rotLerp = 1 - Math.pow(1 - 0.06, dt);
         const orbitLerp = 1 - Math.pow(1 - 0.055, dt);
-        const zoomLerp = 1 - Math.pow(1 - 0.08, dt);
 
         rotX += (targetRotX - rotX) * rotLerp;
         rotY += (targetRotY - rotY) * rotLerp;
         curOrbitAz += (targetOrbitAz - curOrbitAz) * orbitLerp;
         curOrbitEl += (targetOrbitEl - curOrbitEl) * orbitLerp;
-        curZoom += (targetZoom - curZoom) * zoomLerp;
+        curZoom = targetZoom;
 
         drawSingleFrame(now);
 
@@ -466,7 +453,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       {webglFailed ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 h-lvh-safe w-screen"
+          className="pointer-events-none fixed left-0 top-0 z-0 h-lvh-safe w-screen"
           style={{
             background:
               'radial-gradient(circle at 72% 48%, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.08) 38%, #04060a 72%)',
@@ -476,14 +463,14 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
         <canvas
           ref={canvasRef}
           aria-label="Interactive 3D WebGL Globe"
-          style={{ touchAction: 'pan-y pinch-zoom' }}
-          className="pointer-events-auto fixed inset-0 z-0 h-lvh-safe w-screen"
+          style={{ touchAction: 'pan-x pan-y pinch-zoom' }}
+          className="pointer-events-auto fixed left-0 top-0 z-0 h-lvh-safe w-screen"
         />
       )}
 
       {/* Subtle fixed radial scrim so content stays readable over the live globe */}
       <div
-        className="pointer-events-none fixed inset-0 z-[1] h-lvh-safe w-screen bg-[radial-gradient(circle_at_50%_50%,rgba(4,6,10,0.38)_0%,rgba(4,6,10,0.62)_100%)]"
+        className="pointer-events-none fixed left-0 top-0 z-[1] h-lvh-safe w-screen bg-[radial-gradient(circle_at_50%_50%,rgba(4,6,10,0.38)_0%,rgba(4,6,10,0.62)_100%)]"
         aria-hidden="true"
       />
 

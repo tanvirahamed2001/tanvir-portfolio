@@ -29,24 +29,12 @@ export function useCursorDynamics({
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    if (prefersReduced || isTouch) return;
+    if (prefersReduced) return;
 
     let vw = window.innerWidth;
     let vh = window.innerHeight;
     let maxX = Math.max(0, document.documentElement.scrollWidth - vw);
     let maxY = Math.max(0, document.documentElement.scrollHeight - vh);
-
-    function updateBounds() {
-      vw = window.innerWidth;
-      vh = window.innerHeight;
-      maxX = Math.max(0, document.documentElement.scrollWidth - vw);
-      maxY = Math.max(0, document.documentElement.scrollHeight - vh);
-    }
-
-    const boundsObserver = new ResizeObserver(updateBounds);
-    boundsObserver.observe(document.documentElement);
-    window.addEventListener('resize', updateBounds);
 
     let targetX = 0; // -1 to 1
     let targetY = 0; // -1 to 1
@@ -71,6 +59,29 @@ export function useCursorDynamics({
     let virtualX = window.scrollX;
     let virtualY = window.scrollY;
     let isApplyingScroll = false;
+
+    function updateBounds() {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      maxX = Math.max(0, document.documentElement.scrollWidth - vw);
+      maxY = Math.max(0, document.documentElement.scrollHeight - vh);
+    }
+
+    function onWindowResize() {
+      updateBounds();
+      clickPauseUntil = Math.max(clickPauseUntil, performance.now() + 450);
+      velX = 0;
+      velY = 0;
+      smoothEdgeX = 0;
+      smoothEdgeY = 0;
+      edgePresence = 0;
+      virtualX = window.scrollX;
+      virtualY = window.scrollY;
+    }
+
+    const boundsObserver = new ResizeObserver(updateBounds);
+    boundsObserver.observe(document.documentElement);
+    window.addEventListener('resize', onWindowResize);
 
     let heroEl: HTMLElement | null = null;
     let hudEl: HTMLElement | null = null;
@@ -339,7 +350,7 @@ export function useCursorDynamics({
     return () => {
       cancelAnimationFrame(rafId);
       boundsObserver.disconnect();
-      window.removeEventListener('resize', updateBounds);
+      window.removeEventListener('resize', onWindowResize);
       window.removeEventListener('scroll', onExternalScroll);
       window.removeEventListener('portfolio:programmatic-scroll', onProgrammaticScroll);
       window.removeEventListener('pointerdown', onPointerDown);
