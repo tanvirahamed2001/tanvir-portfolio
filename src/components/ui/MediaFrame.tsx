@@ -1,4 +1,10 @@
 import { useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+
+export interface MediaVideoSource {
+  src: string;
+  type: string;
+}
 
 interface MediaFrameProps {
   src: string;
@@ -9,6 +15,8 @@ interface MediaFrameProps {
   fallbackLabel: string;
   className?: string;
   imgClassName?: string;
+  videoSources?: MediaVideoSource[];
+  backdropClassName?: string;
 }
 
 export function MediaFrame({
@@ -20,15 +28,46 @@ export function MediaFrame({
   fallbackLabel,
   className = '',
   imgClassName = '',
+  videoSources,
+  backdropClassName = '',
 }: MediaFrameProps) {
-  const [failed, setFailed] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  const showVideo = Boolean(videoSources && videoSources.length > 0 && !videoFailed && !shouldReduceMotion);
 
   return (
     <div
       className={`relative w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#060a12] ${aspectClass} ${className}`}
     >
-      {failed ? (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(56,189,248,0.12),transparent_70%)] p-4 text-center">
+      {backdropClassName && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 ${backdropClassName}`}
+        />
+      )}
+
+      {showVideo ? (
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          poster={src}
+          aria-label={alt}
+          onError={() => setVideoFailed(true)}
+          className={`relative z-10 h-full w-full ${
+            fit === 'contain' ? 'object-contain' : 'object-cover'
+          } ${imgClassName}`}
+        >
+          {videoSources?.map((source) => (
+            <source key={source.src} src={source.src} type={source.type} />
+          ))}
+        </video>
+      ) : imgFailed ? (
+        <div className="relative z-10 flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(56,189,248,0.12),transparent_70%)] p-4 text-center">
           <span className="font-mono text-[10px] uppercase tracking-widest text-accent">
             {fallbackCode}
           </span>
@@ -42,8 +81,8 @@ export function MediaFrame({
           alt={alt}
           loading="lazy"
           decoding="async"
-          onError={() => setFailed(true)}
-          className={`h-full w-full transition-transform duration-500 ${
+          onError={() => setImgFailed(true)}
+          className={`relative z-10 h-full w-full transition-transform duration-500 ${
             fit === 'contain' ? 'object-contain p-4' : 'object-cover'
           } ${imgClassName}`}
         />

@@ -305,12 +305,14 @@ export function AboutSection() {
             <div className="lg:col-span-5">
               <MediaFrame
                 src={gaming.image}
-                alt="Dota 2 Terrorblade Fractal Horns of Inner Abysm Arcana"
+                videoSources={gaming.videos}
+                alt="Dota 2 Terrorblade Fractal Horns of Inner Abysm Arcana animation"
                 aspectClass="aspect-video"
+                fit="contain"
                 fallbackCode="DOTA_2 // ARCANA"
                 fallbackLabel={`${gaming.hero} — ${gaming.arcana}`}
+                backdropClassName="bg-[radial-gradient(circle_at_50%_55%,rgba(244,63,94,0.34),rgba(56,189,248,0.14)_48%,#050811_80%)]"
                 className="border-rose-500/35 shadow-[0_0_30px_rgba(244,63,94,0.2)]"
-                imgClassName="group-hover:scale-105"
               />
             </div>
 

@@ -132,6 +132,7 @@ export interface SiteContent {
       arcana: string;
       signature: string;
       image: string;
+      videos: { src: string; type: string }[];
     };
   };
   experience: ExperienceItem[];
@@ -200,7 +201,7 @@ export const siteContent: SiteContent = {
       { label: 'Education', value: 'BSc Computer Science · UCalgary (2026)' },
       { label: 'Active Roles', value: 'AI/ML Extern (Pfizer) · SWE (Sattar Metal)' },
       { label: 'Base', value: 'Calgary, AB · Open to relocation' },
-      { label: 'Instruction', value: '4+ years tutoring (Mathnasium / IELTS)' },
+      { label: 'Instruction', value: 'Math Instructor · Mathnasium (Oct 2022 – Dec 2024)' },
     ],
     football: {
       team: {
@@ -285,6 +286,10 @@ export const siteContent: SiteContent = {
       arcana: 'Fractal Horns of Inner Abysm',
       signature: 'METAMORPHOSIS // SUNDER',
       image: '/images/about/terrorblade-arcana.jpg',
+      videos: [
+        { src: '/videos/terrorblade-arcana.mov', type: 'video/mp4; codecs="hvc1"' },
+        { src: '/videos/terrorblade-arcana.webm', type: 'video/webm' },
+      ],
     },
   },
   experience: [
@@ -332,12 +337,14 @@ export const siteContent: SiteContent = {
       tags: ['Java', 'React.js', 'Node.js', 'REST APIs', 'SAP ERP', 'AWS', 'Power BI', 'SQL'],
     },
     {
-      id: 'tutor-mathnasium',
-      role: 'Tutor',
+      id: 'math-instructor-mathnasium',
+      role: 'Math Instructor',
       company: 'Mathnasium',
-      period: '4+ years',
-      metric: '4+ YEARS // INSTRUCTION',
-      bullets: ['English, IELTS, and Math instruction (Mathnasium).'],
+      period: 'Oct 2022 to Dec 2024',
+      metric: 'OCT 2022 – DEC 2024',
+      bullets: [
+        'Delivered mathematics instruction at Mathnasium from October 2022 to December 2024.',
+      ],
       tags: [],
     },
   ],
