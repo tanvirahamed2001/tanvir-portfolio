@@ -32,11 +32,13 @@ export function CodeGeassEffect() {
 
     let width = container.clientWidth || 300;
     let height = container.clientHeight || 400;
-    let inView = true;
+    let inView = false;
     let rafId = 0;
     let rippleCooldown = 0.6;
+    let cachedBg: CanvasGradient | null = null;
+    let lastTime = performance.now();
 
-    const embers: Ember[] = Array.from({ length: 48 }, (_, i) => ({
+    const embers: Ember[] = Array.from({ length: 42 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
       vy: 14 + Math.random() * 26,
@@ -50,24 +52,24 @@ export function CodeGeassEffect() {
 
     function resize() {
       if (!canvas || !container || !ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = container.clientWidth || 300;
       height = container.clientHeight || 400;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = width * 0.5;
+      const cy = height * 0.47;
+      const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(width, height) * 0.78);
+      bg.addColorStop(0, '#2a0619');
+      bg.addColorStop(0.45, '#12030e');
+      bg.addColorStop(1, '#05020a');
+      cachedBg = bg;
     }
 
     resize();
     window.addEventListener('resize', resize);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        inView = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(container);
 
     function drawGeassSigil(cx: number, cy: number, s: number, pulse: number, boost: number) {
       if (!ctx) return;
@@ -76,7 +78,6 @@ export function CodeGeassEffect() {
       const scale = s * (1 + Math.sin(pulse * 2.4) * 0.04 * boost);
       ctx.scale(scale, scale);
 
-      // Crimson Geass bird/wing sigil paths (symmetric left & right)
       const drawWing = (sign: number) => {
         if (!ctx) return;
         ctx.beginPath();
@@ -89,17 +90,22 @@ export function CodeGeassEffect() {
         ctx.closePath();
       };
 
-      ctx.shadowColor = '#ff1e56';
-      ctx.shadowBlur = 18 * boost;
-      ctx.fillStyle = '#ff1e56';
+      // Fast translucent halo stroke instead of expensive Gaussian shadowBlur
+      ctx.strokeStyle = 'rgba(255, 30, 86, 0.32)';
+      ctx.lineWidth = 0.085;
+      ctx.lineJoin = 'round';
+      drawWing(1);
+      ctx.stroke();
+      drawWing(-1);
+      ctx.stroke();
 
+      ctx.fillStyle = '#ff1e56';
       drawWing(1);
       ctx.fill();
       drawWing(-1);
       ctx.fill();
 
       // Razor inner highlight
-      ctx.shadowBlur = 0;
       ctx.strokeStyle = '#ffe4e9';
       ctx.lineWidth = 0.032;
       drawWing(1);
@@ -127,12 +133,7 @@ export function CodeGeassEffect() {
       const baseR = Math.min(width, height) * 0.24;
       const boost = hoveredRef.current ? 1.65 : 1.0;
 
-      // Deep imperial obsidian-crimson gradient
-      const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(width, height) * 0.78);
-      bg.addColorStop(0, '#2a0619');
-      bg.addColorStop(0.45, '#12030e');
-      bg.addColorStop(1, '#05020a');
-      ctx.fillStyle = bg;
+      ctx.fillStyle = cachedBg ?? '#05020a';
       ctx.fillRect(0, 0, width, height);
 
       // Rising crimson & gold embers
@@ -204,33 +205,67 @@ export function CodeGeassEffect() {
       }
       ctx.restore();
 
-      // Geass V-Winged Sigil
       drawGeassSigil(cx, cy + baseR * 0.1, baseR * 0.85, nowSec, boost);
     }
 
     if (shouldReduceMotion) {
       renderFrame(0, 0, false);
       return () => {
-        observer.disconnect();
         window.removeEventListener('resize', resize);
       };
     }
 
-    let lastTime = performance.now();
     function loop(now: number) {
+      if (!inView || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-      if (!document.hidden && inView) {
-        renderFrame(dt, now * 0.001, true);
-      }
+      renderFrame(dt, now * 0.001, true);
       rafId = window.requestAnimationFrame(loop);
     }
 
-    rafId = window.requestAnimationFrame(loop);
+    function startLoop() {
+      if (rafId || !inView || document.hidden) return;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      if (!rafId) return;
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false;
+        if (inView) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(container);
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    renderFrame(0, 0, false);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', resize);
     };
   }, [shouldReduceMotion]);
@@ -257,7 +292,7 @@ export function CodeGeassEffect() {
         className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded border border-rose-500/40 bg-[#05020a]/80 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-rose-300 backdrop-blur-sm">
+          <span className="rounded border border-rose-500/40 bg-[#05020a]/85 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-rose-300">
             {hovered ? 'ZERO // COMMAND ACTIVE' : 'GEASS // ABSOLUTE OBEDIENCE'}
           </span>
           <span className="h-1.5 w-1.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]" />

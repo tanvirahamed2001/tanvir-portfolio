@@ -49,7 +49,7 @@ const FRAGMENT_SHADER = `
   float fbm(vec3 p) {
     float v = 0.0;
     float a = 0.5;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 4; i++) {
       v += a * noise(p);
       p = p * 2.05 + vec3(11.3, 7.1, 4.7);
       a *= 0.5;
@@ -325,7 +325,8 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
 
     function resize() {
       if (!canvas || !gl) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth < 1024 ? 1.0 : 1.25;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = canvas.clientWidth * dpr;
       canvas.height = canvas.clientHeight * dpr;
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -432,7 +433,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
   return (
     <section
       id="top"
-      className="pointer-events-none relative flex min-h-dvh-safe items-center border-b border-white/[0.08] pb-24 pt-24 sm:pb-16"
+      className="pointer-events-none relative flex min-h-dvh-safe flex-col justify-between border-b border-white/[0.08] pb-7 pt-20 sm:pb-9 sm:pt-24"
     >
       {webglFailed ? (
         <div
@@ -458,7 +459,9 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
         aria-hidden="true"
       />
 
-      <div className="pointer-events-none relative z-10 mx-auto w-[92vw] max-w-[1380px] px-4 sm:px-6 lg:px-8">
+      <div aria-hidden="true" className="h-4" />
+
+      <div className="pointer-events-none relative z-10 mx-auto my-auto w-[92vw] max-w-[1380px] px-4 sm:px-6 lg:px-8">
         <div className="hero-content mx-auto flex max-w-3xl flex-col items-center text-center">
           <h1 className="reveal-item delay-1 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4.25rem]">
             {hero.name}
@@ -485,7 +488,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub profile"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[rgba(12,16,24,0.75)] text-ink backdrop-blur-md transition hover:border-accent hover:text-accent"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[rgba(12,16,24,0.85)] text-ink transition hover:border-accent hover:text-accent"
             >
               <Github className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -495,7 +498,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn profile"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[rgba(12,16,24,0.75)] text-ink backdrop-blur-md transition hover:border-accent hover:text-accent"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[rgba(12,16,24,0.85)] text-ink transition hover:border-accent hover:text-accent"
             >
               <Linkedin className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -503,18 +506,18 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
         </div>
       </div>
 
-      {/* Interactive 3D Globe HUD */}
-      <div className="globe-hud pointer-events-none fixed bottom-3 right-3 z-30 flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 sm:bottom-5 sm:right-6 sm:gap-2.5">
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <div className="hidden rounded-md border border-white/[0.08] bg-[#04060a]/80 px-2.5 py-1 font-mono text-[10px] text-ink-secondary backdrop-blur-md sm:block sm:text-[11px]">
-            ORBIT: <span className="tabular-nums text-accent">{coords.lat}&deg;, {coords.lon}&deg;</span>
-          </div>
+      {/* Interactive 3D Globe HUD anchored inside the Hero footer so it never covers lower cards/footer */}
+      <div className="globe-hud pointer-events-none relative z-10 mx-auto mt-10 flex w-[92vw] max-w-[1380px] flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 lg:px-8">
+        <div className="hidden rounded-md border border-white/[0.08] bg-[#04060a]/85 px-2.5 py-1 font-mono text-[10px] text-ink-secondary sm:block sm:text-[11px]">
+          ORBIT: <span className="tabular-nums text-accent">{coords.lat}&deg;, {coords.lon}&deg;</span>
+        </div>
 
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           {onPan && (
             <div
               role="group"
               aria-label="Lateral Orbit Pan"
-              className="pointer-events-auto flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#04060a]/85 p-1 backdrop-blur-md"
+              className="pointer-events-auto flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#04060a]/90 p-1"
             >
               <button
                 type="button"
@@ -545,31 +548,31 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
               </button>
             </div>
           )}
-        </div>
 
-        <div
-          role="group"
-          aria-label="Shader Render Mode"
-          className="pointer-events-auto flex gap-1 rounded-lg border border-white/[0.08] bg-[#04060a]/85 p-1 backdrop-blur-md sm:gap-1.5"
-        >
-          {SHADER_MODES.map((item) => {
-            const active = shaderMode === item.mode;
-            return (
-              <button
-                key={item.mode}
-                type="button"
-                onClick={() => selectMode(item.mode)}
-                aria-pressed={active}
-                className={`rounded-[5px] px-2 py-1 font-mono text-[10px] transition sm:px-2.5 sm:py-1.5 sm:text-[11px] ${
-                  active
-                    ? 'bg-accent/[0.16] text-accent'
-                    : 'text-ink-secondary hover:text-ink'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+          <div
+            role="group"
+            aria-label="Shader Render Mode"
+            className="pointer-events-auto flex gap-1 rounded-lg border border-white/[0.08] bg-[#04060a]/90 p-1 sm:gap-1.5"
+          >
+            {SHADER_MODES.map((item) => {
+              const active = shaderMode === item.mode;
+              return (
+                <button
+                  key={item.mode}
+                  type="button"
+                  onClick={() => selectMode(item.mode)}
+                  aria-pressed={active}
+                  className={`rounded-[5px] px-2 py-1 font-mono text-[10px] transition sm:px-2.5 sm:py-1.5 sm:text-[11px] ${
+                    active
+                      ? 'bg-accent/[0.16] text-accent'
+                      : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

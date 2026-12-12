@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Activity, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import type { ProjectItem } from '../../data/content';
@@ -12,28 +12,68 @@ export function ProjectDashboard({ project }: ProjectDashboardProps) {
   const shouldReduceMotion = useReducedMotion();
   const gradientId = useId();
   const drawerId = `telemetry-${id}`;
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const [expanded, setExpanded] = useState(false);
   const [series, setSeries] = useState<number[]>(dashboard.sparkline);
   const [tickCount, setTickCount] = useState(0);
 
   useEffect(() => {
-    if (shouldReduceMotion) return;
-    const interval = window.setInterval(() => {
-      setSeries((prev) => {
-        const nextVal = Math.max(
-          28,
-          Math.min(
-            98,
-            (prev[prev.length - 1] ?? 75) + Math.round((Math.random() - 0.48) * 6),
-          ),
-        );
-        return [...prev.slice(1), nextVal];
-      });
-      setTickCount((c) => c + 1);
-    }, 1800);
+    const el = containerRef.current;
+    if (shouldReduceMotion || !el) return;
 
-    return () => window.clearInterval(interval);
+    let interval = 0;
+    const startInterval = () => {
+      if (interval || document.hidden) return;
+      interval = window.setInterval(() => {
+        setSeries((prev) => {
+          const nextVal = Math.max(
+            28,
+            Math.min(
+              98,
+              (prev[prev.length - 1] ?? 75) + Math.round((Math.random() - 0.48) * 6),
+            ),
+          );
+          return [...prev.slice(1), nextVal];
+        });
+        setTickCount((c) => c + 1);
+      }, 1800);
+    };
+
+    const stopInterval = () => {
+      if (!interval) return;
+      window.clearInterval(interval);
+      interval = 0;
+    };
+
+    let inView = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false;
+        if (inView) {
+          startInterval();
+        } else {
+          stopInterval();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+
+    const onVisibility = () => {
+      if (document.hidden || !inView) {
+        stopInterval();
+      } else {
+        startInterval();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      stopInterval();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [shouldReduceMotion]);
 
   const width = 280;
@@ -57,7 +97,10 @@ export function ProjectDashboard({ project }: ProjectDashboardProps) {
   const liveSample = series[series.length - 1] ?? dashboard.utilization;
 
   return (
-    <div className="mt-4 rounded-xl border border-white/[0.1] bg-[#04070d]/[0.95] p-4 sm:p-5">
+    <div
+      ref={containerRef}
+      className="mt-4 rounded-xl border border-white/[0.1] bg-[#04070d]/[0.95] p-4 sm:p-5"
+    >
       {/* Top telemetry status bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-2.5 font-mono text-[10px]">
         <div className="flex items-center gap-2 text-emerald">

@@ -102,7 +102,7 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
 
 export function Projects() {
   return (
-    <Section id="systems" index="02" label="Production & Research" title="Selected Systems">
+    <Section id="projects" index="02" label="Selected Work" title="Projects">
       <div className="mx-auto flex max-w-[1140px] flex-col gap-9 sm:gap-12">
         {siteContent.projects.map((project, idx) => (
           <SystemCard key={project.id} project={project} delay={idx * 0.04} />

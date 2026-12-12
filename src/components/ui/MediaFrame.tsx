@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
 export interface MediaVideoSource {
@@ -34,8 +34,34 @@ export function MediaFrame({
   const [imgFailed, setImgFailed] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-  const showVideo = Boolean(videoSources && videoSources.length > 0 && !videoFailed && !shouldReduceMotion);
+  const showVideo = Boolean(
+    videoSources && videoSources.length > 0 && !videoFailed && !shouldReduceMotion,
+  );
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!showVideo || !video) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        if (visible) {
+          void video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.05 },
+    );
+
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [showVideo]);
 
   const hasExplicitWidth =
     /(?:^|\s)w-\S+/.test(aspectClass) || /(?:^|\s)w-\S+/.test(className);
@@ -54,11 +80,11 @@ export function MediaFrame({
 
       {showVideo ? (
         <video
-          autoPlay
+          ref={videoRef}
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           poster={src}
           aria-label={alt}
           src={videoSources?.length === 1 ? videoSources[0]?.src : undefined}

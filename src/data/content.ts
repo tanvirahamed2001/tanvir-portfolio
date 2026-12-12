@@ -1,4 +1,5 @@
 export interface NavItem {
+  prefix: string;
   label: string;
   href: string;
   id: string;
@@ -174,12 +175,12 @@ export const siteContent: SiteContent = {
     brand: 'T.HIMEL // SOFTWARE_ENG',
     brandShort: 'TH // SWE',
     items: [
-      { label: '01.UPLINK', href: '#contact', id: 'contact' },
-      { label: '02.SYSTEMS', href: '#systems', id: 'systems' },
-      { label: '03.EXPERIENCE', href: '#experience', id: 'experience' },
-      { label: '04.STACK', href: '#stack', id: 'stack' },
-      { label: '05.TELEMETRY', href: '#telemetry', id: 'telemetry' },
-      { label: '06.ABOUT', href: '#about', id: 'about' },
+      { prefix: '01.', label: 'Contact', href: '#contact', id: 'contact' },
+      { prefix: '02.', label: 'Projects', href: '#projects', id: 'projects' },
+      { prefix: '03.', label: 'Experience', href: '#experience', id: 'experience' },
+      { prefix: '04.', label: 'Skills', href: '#skills', id: 'skills' },
+      { prefix: '05.', label: 'GitHub', href: '#github', id: 'github' },
+      { prefix: '06.', label: 'About', href: '#about', id: 'about' },
     ],
   },
   hero: {
@@ -188,8 +189,8 @@ export const siteContent: SiteContent = {
     degree: 'Bachelor of Computer Science, University of Calgary (2026)',
     location: 'Calgary, AB · Open to relocation',
     primaryCta: {
-      label: 'Inspect Systems ↓',
-      href: '#systems',
+      label: 'View Projects ↓',
+      href: '#projects',
     },
     githubUrl: 'https://github.com/tanvirahamed2001',
     linkedinUrl: 'https://linkedin.com/in/tanvir-ahamed-himel',

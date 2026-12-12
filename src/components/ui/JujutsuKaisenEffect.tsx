@@ -36,12 +36,15 @@ export function JujutsuKaisenEffect() {
 
     let width = container.clientWidth || 300;
     let height = container.clientHeight || 400;
-    let inView = true;
+    let inView = false;
     let rafId = 0;
     let flashTimer = 0;
     let flashCooldown = 2.4;
+    let cachedBg: CanvasGradient | null = null;
+    let cachedHalo: CanvasGradient | null = null;
+    let lastTime = performance.now();
 
-    const particles: Particle[] = Array.from({ length: 75 }, (_, i) => ({
+    const particles: Particle[] = Array.from({ length: 65 }, (_, i) => ({
       angle: Math.random() * Math.PI * 2,
       radius: 38 + Math.random() * 140,
       speed: (0.28 + Math.random() * 0.55) * (i % 2 === 0 ? 1 : -1),
@@ -50,7 +53,7 @@ export function JujutsuKaisenEffect() {
       alpha: 0.35 + Math.random() * 0.65,
     }));
 
-    const streaks: Streak[] = Array.from({ length: 34 }, () => ({
+    const streaks: Streak[] = Array.from({ length: 30 }, () => ({
       angle: Math.random() * Math.PI * 2,
       dist: 42 + Math.random() * 160,
       len: 14 + Math.random() * 34,
@@ -60,24 +63,39 @@ export function JujutsuKaisenEffect() {
 
     function resize() {
       if (!canvas || !container || !ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = container.clientWidth || 300;
       height = container.clientHeight || 400;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = width * 0.5;
+      const cy = height * 0.44;
+      const ringRadius = Math.min(width, height) * 0.19;
+
+      const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(width, height) * 0.78);
+      bg.addColorStop(0, '#101b3a');
+      bg.addColorStop(0.45, '#070b1a');
+      bg.addColorStop(1, '#03050c');
+      cachedBg = bg;
+
+      const halo = ctx.createRadialGradient(
+        cx,
+        cy,
+        ringRadius * 0.82,
+        cx,
+        cy,
+        ringRadius * 1.9,
+      );
+      halo.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+      halo.addColorStop(0.45, 'rgba(129, 140, 248, 0.28)');
+      halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      cachedHalo = halo;
     }
 
     resize();
     window.addEventListener('resize', resize);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        inView = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(container);
 
     function drawBlackFlash(cx: number, cy: number, radius: number, intensity: number) {
       if (!ctx) return;
@@ -94,15 +112,16 @@ export function JujutsuKaisenEffect() {
           y = cy + Math.sin(baseAngle + jitter) * r;
           ctx.lineTo(x, y);
         }
+        ctx.strokeStyle = `rgba(244, 63, 94, ${0.32 * intensity})`;
+        ctx.lineWidth = 6.4;
+        ctx.stroke();
+
         ctx.strokeStyle = `rgba(244, 63, 94, ${0.85 * intensity})`;
-        ctx.lineWidth = 3.2;
-        ctx.shadowColor = '#f43f5e';
-        ctx.shadowBlur = 16;
+        ctx.lineWidth = 3.0;
         ctx.stroke();
 
         ctx.strokeStyle = `rgba(10, 4, 12, ${0.95 * intensity})`;
         ctx.lineWidth = 1.2;
-        ctx.shadowBlur = 0;
         ctx.stroke();
       }
     }
@@ -114,12 +133,7 @@ export function JujutsuKaisenEffect() {
       const ringRadius = Math.min(width, height) * 0.19;
       const boost = hoveredRef.current ? 1.65 : 1.0;
 
-      // Abyssal Infinite Void backdrop
-      const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(width, height) * 0.78);
-      bg.addColorStop(0, '#101b3a');
-      bg.addColorStop(0.45, '#070b1a');
-      bg.addColorStop(1, '#03050c');
-      ctx.fillStyle = bg;
+      ctx.fillStyle = cachedBg ?? '#03050c';
       ctx.fillRect(0, 0, width, height);
 
       // Infinite Void radial warp streaks
@@ -159,33 +173,26 @@ export function JujutsuKaisenEffect() {
       }
       ctx.globalAlpha = 1;
 
-      // Eclipsed Infinite Void singularity + multi-aura rim
-      const halo = ctx.createRadialGradient(
-        cx,
-        cy,
-        ringRadius * 0.82,
-        cx,
-        cy,
-        ringRadius * 1.9,
-      );
-      halo.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
-      halo.addColorStop(0.45, 'rgba(129, 140, 248, 0.28)');
-      halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, ringRadius * 1.9, 0, Math.PI * 2);
-      ctx.fill();
+      // Eclipsed Infinite Void singularity + multi-aura rim (cached gradient + soft rim stroke)
+      if (cachedHalo) {
+        ctx.fillStyle = cachedHalo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringRadius * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.beginPath();
       ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
       ctx.fillStyle = '#020308';
       ctx.fill();
+
+      ctx.lineWidth = 6.0;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.stroke();
+
       ctx.lineWidth = 2.2;
       ctx.strokeStyle = '#eef2f7';
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 14;
       ctx.stroke();
-      ctx.shadowBlur = 0;
 
       // Black Flash (Kokusen) crackling burst
       if (animate) {
@@ -204,28 +211,61 @@ export function JujutsuKaisenEffect() {
     if (shouldReduceMotion) {
       renderFrame(0, 0, false);
       return () => {
-        observer.disconnect();
         window.removeEventListener('resize', resize);
       };
     }
 
-    let lastTime = performance.now();
     function loop(now: number) {
+      if (!inView || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-
-      if (!document.hidden && inView) {
-        renderFrame(dt, now * 0.001, true);
-      }
-
+      renderFrame(dt, now * 0.001, true);
       rafId = window.requestAnimationFrame(loop);
     }
 
-    rafId = window.requestAnimationFrame(loop);
+    function startLoop() {
+      if (rafId || !inView || document.hidden) return;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      if (!rafId) return;
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false;
+        if (inView) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(container);
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    renderFrame(0, 0, false);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', resize);
     };
   }, [shouldReduceMotion]);
@@ -252,7 +292,7 @@ export function JujutsuKaisenEffect() {
         className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded border border-indigo-400/35 bg-[#04060a]/80 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-indigo-300 backdrop-blur-sm">
+          <span className="rounded border border-indigo-400/35 bg-[#04060a]/85 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-indigo-300">
             {hovered ? 'BLACK FLASH // KOKUSEN' : 'DOMAIN // INFINITE VOID'}
           </span>
           <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_#38bdf8]" />

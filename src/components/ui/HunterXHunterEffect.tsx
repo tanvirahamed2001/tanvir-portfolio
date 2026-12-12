@@ -26,10 +26,13 @@ export function HunterXHunterEffect() {
 
     let width = container.clientWidth || 300;
     let height = container.clientHeight || 400;
-    let inView = true;
+    let inView = false;
     let rafId = 0;
+    let cachedBg: CanvasGradient | null = null;
+    let cachedAura: CanvasGradient | null = null;
+    let lastTime = performance.now();
 
-    const sparks: NenSpark[] = Array.from({ length: 64 }, (_, i) => ({
+    const sparks: NenSpark[] = Array.from({ length: 56 }, (_, i) => ({
       angle: Math.random() * Math.PI * 2,
       radius: 28 + Math.random() * 135,
       speed: (0.45 + Math.random() * 0.9) * (i % 2 === 0 ? 1 : -1),
@@ -40,24 +43,33 @@ export function HunterXHunterEffect() {
 
     function resize() {
       if (!canvas || !container || !ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = container.clientWidth || 300;
       height = container.clientHeight || 400;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = width * 0.5;
+      const cy = height * 0.45;
+      const coreR = Math.min(width, height) * 0.16;
+
+      const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(width, height) * 0.78);
+      bg.addColorStop(0, '#0a2542');
+      bg.addColorStop(0.45, '#051124');
+      bg.addColorStop(1, '#030814');
+      cachedBg = bg;
+
+      const aura = ctx.createRadialGradient(cx, cy, coreR * 0.4, cx, cy, coreR * 2.5);
+      aura.addColorStop(0, 'rgba(224, 242, 254, 0.42)');
+      aura.addColorStop(0.35, 'rgba(56, 189, 248, 0.34)');
+      aura.addColorStop(0.7, 'rgba(52, 211, 153, 0.12)');
+      aura.addColorStop(1, 'rgba(3, 8, 20, 0)');
+      cachedAura = aura;
     }
 
     resize();
     window.addEventListener('resize', resize);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        inView = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(container);
 
     function drawLightningBolt(
       cx: number,
@@ -79,15 +91,16 @@ export function HunterXHunterEffect() {
         y = cy + Math.sin(angle + jitter) * dist;
         ctx.lineTo(x, y);
       }
+      ctx.strokeStyle = `rgba(56, 189, 248, ${0.28 * intensity})`;
+      ctx.lineWidth = 5.4;
+      ctx.stroke();
+
       ctx.strokeStyle = `rgba(56, 189, 248, ${0.85 * intensity})`;
-      ctx.lineWidth = 2.4;
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 14;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
       ctx.strokeStyle = `rgba(224, 242, 254, ${0.95 * intensity})`;
       ctx.lineWidth = 0.9;
-      ctx.shadowBlur = 0;
       ctx.stroke();
     }
 
@@ -98,32 +111,22 @@ export function HunterXHunterEffect() {
       const coreR = Math.min(width, height) * 0.16;
       const boost = hoveredRef.current ? 1.8 : 1.0;
 
-      // Storm-navy Nen atmosphere
-      const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(width, height) * 0.78);
-      bg.addColorStop(0, '#0a2542');
-      bg.addColorStop(0.45, '#051124');
-      bg.addColorStop(1, '#030814');
-      ctx.fillStyle = bg;
+      ctx.fillStyle = cachedBg ?? '#030814';
       ctx.fillRect(0, 0, width, height);
 
-      // Pulsing Nen Aura layers
-      const auraPulse = 1 + Math.sin(nowSec * 3.4) * 0.08 * boost;
-      const aura = ctx.createRadialGradient(
-        cx,
-        cy,
-        coreR * 0.4,
-        cx,
-        cy,
-        coreR * 2.5 * auraPulse,
-      );
-      aura.addColorStop(0, 'rgba(224, 242, 254, 0.42)');
-      aura.addColorStop(0.35, 'rgba(56, 189, 248, 0.34)');
-      aura.addColorStop(0.7, 'rgba(52, 211, 153, 0.12)');
-      aura.addColorStop(1, 'rgba(3, 8, 20, 0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR * 2.5 * auraPulse, 0, Math.PI * 2);
-      ctx.fill();
+      // Pulsing Nen Aura layer (cached gradient + lightweight scale pulse)
+      if (cachedAura) {
+        const auraPulse = 1 + Math.sin(nowSec * 3.4) * 0.08 * boost;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(auraPulse, auraPulse);
+        ctx.translate(-cx, -cy);
+        ctx.fillStyle = cachedAura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // Swirling Nen sparks
       for (const sp of sparks) {
@@ -144,7 +147,7 @@ export function HunterXHunterEffect() {
       const boltCount = hoveredRef.current ? 5 : 3;
       const boltInterval = Math.floor(nowSec * (hoveredRef.current ? 14 : 8));
       for (let b = 0; b < boltCount; b++) {
-        const angle = ((b * 2.1 + boltInterval * 1.37) % (Math.PI * 2));
+        const angle = (b * 2.1 + boltInterval * 1.37) % (Math.PI * 2);
         const reach = coreR * (1.7 + ((b + boltInterval) % 3) * 0.35);
         drawLightningBolt(cx, cy, angle, reach, hoveredRef.current ? 1.0 : 0.72);
       }
@@ -160,15 +163,18 @@ export function HunterXHunterEffect() {
       ctx.stroke();
 
       const arm = coreR * 0.62;
-      ctx.strokeStyle = '#e0f2fe';
-      ctx.lineWidth = 3.2;
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 12;
       ctx.beginPath();
       ctx.moveTo(-arm, -arm);
       ctx.lineTo(arm, arm);
       ctx.moveTo(arm, -arm);
       ctx.lineTo(-arm, arm);
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+      ctx.lineWidth = 6.8;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 3.0;
       ctx.stroke();
       ctx.restore();
     }
@@ -176,26 +182,61 @@ export function HunterXHunterEffect() {
     if (shouldReduceMotion) {
       renderFrame(0, 0, false);
       return () => {
-        observer.disconnect();
         window.removeEventListener('resize', resize);
       };
     }
 
-    let lastTime = performance.now();
     function loop(now: number) {
+      if (!inView || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-      if (!document.hidden && inView) {
-        renderFrame(dt, now * 0.001, true);
-      }
+      renderFrame(dt, now * 0.001, true);
       rafId = window.requestAnimationFrame(loop);
     }
 
-    rafId = window.requestAnimationFrame(loop);
+    function startLoop() {
+      if (rafId || !inView || document.hidden) return;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      if (!rafId) return;
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false;
+        if (inView) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(container);
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    renderFrame(0, 0, false);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', resize);
     };
   }, [shouldReduceMotion]);
@@ -222,7 +263,7 @@ export function HunterXHunterEffect() {
         className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded border border-accent/35 bg-[#030814]/80 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-accent backdrop-blur-sm">
+          <span className="rounded border border-accent/35 bg-[#030814]/85 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-accent">
             {hovered ? 'HATSU // OVERDRIVE' : 'NEN // GODSPEED'}
           </span>
           <span className="h-1.5 w-1.5 rounded-full bg-emerald shadow-[0_0_8px_#34d399]" />

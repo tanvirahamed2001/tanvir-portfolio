@@ -26,7 +26,7 @@ export function ContactFooter() {
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
-              01 // Uplink
+              01 // Contact
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {contact.heading}
@@ -103,7 +103,7 @@ export function ContactFooter() {
 export function SiteFooter() {
   const { contact } = siteContent;
   return (
-    <footer className="relative z-10 mx-auto w-[92vw] max-w-[1380px] px-4 pb-24 pt-6 sm:px-6 sm:pb-20 lg:px-8">
+    <footer className="relative z-10 mx-auto w-[92vw] max-w-[1380px] px-4 pb-14 pt-6 sm:px-6 sm:pb-16 lg:px-8">
       <div className="flex flex-col justify-between gap-2 font-mono text-xs text-ink-muted sm:flex-row sm:items-center">
         <p>{contact.footerLeft}</p>
         <p>{contact.footerRight}</p>

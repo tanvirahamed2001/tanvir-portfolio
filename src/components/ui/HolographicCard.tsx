@@ -14,7 +14,7 @@ export function HolographicCard({
   if (threeD) {
     return (
       <div
-        className={`sys-card sys-card-3d rounded-[18px] border border-white/[0.12] bg-[rgba(7,11,18,0.94)] backdrop-blur-xl hover:border-[rgba(56,189,248,0.5)] ${className}`}
+        className={`sys-card sys-card-3d rounded-[18px] border border-white/[0.12] bg-[rgba(7,11,18,0.95)] hover:border-[rgba(56,189,248,0.5)] ${className}`}
       >
         <div
           aria-hidden="true"
@@ -32,7 +32,7 @@ export function HolographicCard({
 
   return (
     <div
-      className={`sys-card rounded-[14px] border border-white/[0.08] bg-[rgba(9,13,21,0.86)] backdrop-blur-md hover:border-[rgba(56,189,248,0.45)] ${className}`}
+      className={`sys-card rounded-[14px] border border-white/[0.08] bg-[rgba(9,13,21,0.9)] hover:border-[rgba(56,189,248,0.45)] ${className}`}
     >
       <div className="relative z-10 flex h-full w-full flex-col">{children}</div>
     </div>

@@ -25,6 +25,10 @@ export function App() {
     setAppReady(true);
   }, []);
 
+  const handleFpsUpdate = useCallback((next: number) => {
+    setFps((prev) => (prev === next ? prev : next));
+  }, []);
+
   const animateScrollTo = useCallback(
     (targetX: number, targetY: number, durationMs = 680) => {
       if (scrollAnimRafRef.current) {
@@ -237,7 +241,7 @@ export function App() {
 
           <main id="main-content" className="relative">
             <GlobeHero
-              onFpsUpdate={setFps}
+              onFpsUpdate={handleFpsUpdate}
               cursorParallaxRef={normalizedRef}
               onPan={handlePan}
             />

@@ -13,26 +13,48 @@ export function Navbar({ fps }: NavbarProps) {
 
   useEffect(() => {
     const sectionIds = siteContent.nav.items.map((item) => item.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    let rafId = 0;
 
-    if (elements.length === 0) return;
+    function updateActiveSection() {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      if (scrollY < 160) {
+        setActiveId('');
+        return;
+      }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length > 0 && visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
+      if (window.innerHeight + scrollY >= document.documentElement.scrollHeight - 60) {
+        setActiveId(sectionIds[sectionIds.length - 1] ?? '');
+        return;
+      }
+
+      const threshold = window.innerHeight * 0.38;
+      let current = '';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = id;
         }
-      },
-      { rootMargin: '-25% 0px -60% 0px', threshold: 0.05 },
-    );
+      }
+      setActiveId(current);
+    }
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    function scheduleSpy() {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateActiveSection);
+      }
+    }
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleSpy, { passive: true });
+    window.addEventListener('resize', scheduleSpy);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleSpy);
+      window.removeEventListener('resize', scheduleSpy);
+    };
   }, []);
 
   useEffect(() => {
@@ -47,18 +69,25 @@ export function Navbar({ fps }: NavbarProps) {
   }, [mobileOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-[#04060a]/75 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-[#04060a]/80 backdrop-blur-md">
       <nav
         aria-label="Primary navigation"
         className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 lg:px-8"
       >
-        {/* Very-left ambient music icon button */}
-        <div className="flex shrink-0 items-center">
+        {/* Left: ambient music icon button + compact FPS pill (keeps top-right clear) */}
+        <div className="flex shrink-0 items-center gap-2.5">
           <AudioToggle />
+          <span
+            className="hidden rounded-md border border-white/10 bg-surface px-2.5 py-1 font-mono text-[11px] tabular-nums text-ink-secondary sm:inline-flex"
+            aria-label="Renderer framerate"
+          >
+            <span className="text-ink">{fps}</span>
+            <span className="ml-1 text-ink-muted">FPS</span>
+          </span>
         </div>
 
-        {/* Tablet & Desktop HUD links */}
-        <ul className="hidden items-center gap-3.5 md:flex lg:gap-6">
+        {/* Centered Tablet & Desktop nav links */}
+        <ul className="hidden items-center gap-4 md:flex lg:gap-6">
           {siteContent.nav.items.map((item) => {
             const isActive = activeId === item.id;
             return (
@@ -69,23 +98,17 @@ export function Navbar({ fps }: NavbarProps) {
                     isActive ? 'text-accent' : 'text-ink-secondary hover:text-accent'
                   }`}
                 >
-                  {item.label}
+                  <span className="mr-1 text-[10px] opacity-55">{item.prefix}</span>
+                  <span>{item.label}</span>
                 </a>
               </li>
             );
           })}
         </ul>
 
-        {/* Right HUD telemetry + mobile drawer toggle */}
-        <div className="flex items-center gap-2.5">
-          <div
-            className="hidden items-center gap-3 font-mono text-[11px] text-ink-secondary sm:flex"
-            aria-label="Renderer telemetry"
-          >
-            <span className="tabular-nums text-ink">{fps} FPS</span>
-            <span className="hidden lg:inline">GLSL ES 1.0</span>
-          </div>
-
+        {/* Right: mobile drawer toggle below md; clean open space on md+ */}
+        <div className="flex items-center">
+          <div className="hidden md:block md:w-20" aria-hidden="true" />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -123,7 +146,8 @@ export function Navbar({ fps }: NavbarProps) {
                         : 'text-ink-secondary hover:bg-white/[0.04] hover:text-ink'
                     }`}
                   >
-                    {item.label}
+                    <span className="mr-1.5 text-[11px] opacity-55">{item.prefix}</span>
+                    <span>{item.label}</span>
                   </a>
                 </li>
               );
