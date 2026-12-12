@@ -7,66 +7,91 @@ import { ProjectDashboard } from '../ui/ProjectDashboard';
 
 function SystemCard({ project, delay }: { project: ProjectItem; delay: number }) {
   return (
-    <FadeIn delay={delay} className="h-full">
-      <HolographicCard className="h-full p-6 sm:p-7">
-        <article className="flex h-full flex-col justify-between">
-          <div>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-ink-secondary">
-              <span>{project.code}</span>
-              <span className="rounded border border-emerald/25 bg-emerald/[0.08] px-2 py-0.5 text-[11px] text-emerald">
-                {project.metric}
-              </span>
+    <FadeIn delay={delay}>
+      <HolographicCard threeD className="p-7 sm:p-9 lg:p-11">
+        <article className="flex flex-col gap-6 [transform-style:preserve-3d]">
+          {/* Layer 1: System code, date/context & KPI badge */}
+          <div className="depth-layer-1 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-xs sm:text-sm">
+              <span className="font-semibold tracking-wider text-accent">{project.code}</span>
+              <span className="text-ink-muted">//</span>
+              <span className="text-ink-secondary">{project.meta}</span>
             </div>
+            <span className="rounded-md border border-emerald/35 bg-emerald/10 px-3 py-1 font-mono text-xs font-medium text-emerald shadow-[0_0_20px_rgba(52,211,153,0.12)]">
+              {project.metric}
+            </span>
+          </div>
 
-            <p className="font-mono text-[11px] text-ink-muted">{project.meta}</p>
+          {/* Layer 2: Enlarged high-opacity 3D architectural briefing box */}
+          <div className="depth-layer-2 relative rounded-2xl border border-white/[0.13] bg-[#050811]/[0.96] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_20px_40px_-15px_rgba(0,0,0,0.85)] sm:p-8">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-3 h-2.5 w-2.5 border-l border-t border-accent/55"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-emerald/55"
+            />
 
-            <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-ink sm:text-[1.35rem]">
+            <h3 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-[2.1rem]">
               {project.title}
             </h3>
 
-            <p className="mt-2 text-sm leading-relaxed text-ink-secondary sm:text-[0.95rem]">
+            <p className="mt-3 text-base font-medium leading-relaxed text-accent/95 sm:text-lg">
               {project.hook}
             </p>
 
-            <ProjectDashboard project={project} />
+            <ul className="mt-5 space-y-2.5 border-t border-white/[0.08] pt-5 text-sm leading-relaxed text-slate-200 sm:text-[15.5px]">
+              {project.bullets.map((bullet, idx) => (
+                <li key={idx} className="flex gap-3">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                  <span>{bullet}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
-            <div className="flex flex-wrap gap-1.5">
-              {project.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-slate-300"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+          {/* Layer 3: Live digital telemetry dashboard + tags + action links */}
+          <div className="depth-layer-3 space-y-5">
+            <ProjectDashboard project={project} />
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              {project.links.map((link) => {
-                const isLive = link.label === 'Live';
-                return (
-                  <a
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-mono text-xs transition ${
-                      isLive
-                        ? 'bg-accent font-semibold text-accent-ink hover:brightness-110'
-                        : 'border border-white/10 bg-[#04060a]/70 text-ink hover:border-accent/50 hover:text-accent'
-                    }`}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-5">
+              <div className="flex flex-wrap gap-2">
+                {project.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-md border border-white/[0.1] bg-[#0a0f1a]/90 px-3 py-1 font-mono text-xs text-slate-200"
                   >
-                    {isLive ? (
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    ) : (
-                      <Code2 className="h-3 w-3" aria-hidden="true" />
-                    )}
-                    <span>{link.label}</span>
-                  </a>
-                );
-              })}
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {project.links.map((link) => {
+                  const isLive = link.label === 'Live';
+                  return (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-xs transition sm:text-sm ${
+                        isLive
+                          ? 'bg-accent font-semibold text-accent-ink shadow-[0_0_20px_rgba(56,189,248,0.25)] hover:brightness-110'
+                          : 'border border-white/15 bg-[#04060a]/85 text-ink hover:border-accent/60 hover:text-accent'
+                      }`}
+                    >
+                      {isLive ? (
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>{link.label}</span>
+                    </a>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </article>
@@ -78,14 +103,14 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
 export function Projects() {
   return (
     <Section id="systems" index="01" label="Production & Research" title="Selected Systems">
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="mx-auto flex max-w-[1140px] flex-col gap-9 sm:gap-12">
         {siteContent.projects.map((project, idx) => (
           <SystemCard key={project.id} project={project} delay={idx * 0.04} />
         ))}
       </div>
 
       <FadeIn delay={0.1}>
-        <div className="mt-8 flex justify-end">
+        <div className="mx-auto mt-10 flex max-w-[1140px] justify-end">
           <a
             href={siteContent.moreOnGithub.url}
             target="_blank"

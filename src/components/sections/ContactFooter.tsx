@@ -20,7 +20,7 @@ export function ContactFooter() {
   return (
     <footer
       id="contact"
-      className="relative z-10 mx-auto w-[92vw] max-w-[1380px] px-4 pb-24 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:px-8"
+      className="spatial-drift relative z-10 mx-auto w-[92vw] max-w-[1380px] px-4 pb-24 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:px-8"
     >
       <FadeIn>
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">

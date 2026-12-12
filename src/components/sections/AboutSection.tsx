@@ -1,16 +1,13 @@
-import { Compass, Film, Gamepad2, GraduationCap, MapPin, Shield, Trophy } from 'lucide-react';
+import { Compass, Gamepad2, GraduationCap, MapPin, Shield, Trophy } from 'lucide-react';
 import { siteContent } from '../../data/content';
 import { FadeIn } from '../layout/Motion';
 import { Section } from '../layout/Section';
-import { CodeGeassEffect } from '../ui/CodeGeassEffect';
 import { HolographicCard } from '../ui/HolographicCard';
-import { HunterXHunterEffect } from '../ui/HunterXHunterEffect';
-import { JujutsuKaisenEffect } from '../ui/JujutsuKaisenEffect';
 import { MediaFrame } from '../ui/MediaFrame';
 
 export function AboutSection() {
   const { about, education } = siteContent;
-  const { football, travel, anime, gaming } = about;
+  const { football, travel, gaming } = about;
 
   return (
     <Section id="about" index="05" label="Operator Profile" title="About Me">
@@ -286,57 +283,12 @@ export function AboutSection() {
         </div>
       </FadeIn>
 
-      {/* Sub-Section 03 — Anime */}
+      {/* Sub-Section 03 — Video Games */}
       <FadeIn delay={0.09} className="mt-14">
-        <div id="hobby-anime" className="mb-5 flex items-center gap-2.5">
-          <Film className="h-4 w-4 text-accent" aria-hidden="true" />
-          <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
-            SUB_03 // VISUAL ARCHIVE — ANIME
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {anime.map((item) => (
-            <HolographicCard key={item.title} className="p-4">
-              {item.title === 'Code Geass' ? (
-                <CodeGeassEffect />
-              ) : item.title === 'Hunter x Hunter' ? (
-                <HunterXHunterEffect />
-              ) : item.title === 'Jujutsu Kaisen' ? (
-                <JujutsuKaisenEffect />
-              ) : (
-                <MediaFrame
-                  src={item.image}
-                  alt={`${item.title} poster artwork`}
-                  aspectClass="aspect-[3/4]"
-                  fallbackCode={item.tag}
-                  fallbackLabel={item.title}
-                  imgClassName="group-hover:scale-105"
-                />
-              )}
-              <div className="mt-4">
-                <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-accent">
-                  <span>{item.tag}</span>
-                  <span className="text-ink-muted">{item.year}</span>
-                </div>
-                <h4 className="mt-1.5 font-display text-lg font-bold text-ink">
-                  {item.title}
-                </h4>
-                <p className="mt-0.5 font-mono text-xs text-ink-secondary">
-                  Studio: {item.studio}
-                </p>
-              </div>
-            </HolographicCard>
-          ))}
-        </div>
-      </FadeIn>
-
-      {/* Sub-Section 04 — Virtual Adventures */}
-      <FadeIn delay={0.11} className="mt-14">
         <div id="hobby-gaming" className="mb-5 flex items-center gap-2.5">
           <Gamepad2 className="h-4 w-4 text-rose-400" aria-hidden="true" />
           <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-rose-300">
-            SUB_04 // VIRTUAL ADVENTURES
+            SUB_03 // VIDEO GAMES
           </h3>
         </div>
 
@@ -359,7 +311,7 @@ export function AboutSection() {
             <div className="lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                 <span className="rounded border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-rose-300">
-                  VIRTUAL ADVENTURES
+                  FAVORITE VIDEO GAME
                 </span>
                 <span className="rounded border border-accent/35 bg-accent/10 px-2.5 py-0.5 text-accent">
                   MOBA // COMPETITIVE
@@ -376,7 +328,7 @@ export function AboutSection() {
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <div className="rounded-lg border border-white/[0.08] bg-[#04060a]/80 p-3">
                   <p className="font-mono text-[9px] uppercase tracking-wider text-ink-muted">
-                    Virtual Adventure
+                    Favorite Video Game
                   </p>
                   <p className="mt-0.5 font-mono text-xs font-semibold text-ink">
                     {gaming.game}

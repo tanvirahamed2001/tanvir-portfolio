@@ -8,7 +8,7 @@ interface ProjectDashboardProps {
 }
 
 export function ProjectDashboard({ project }: ProjectDashboardProps) {
-  const { dashboard, bullets, id } = project;
+  const { dashboard, id } = project;
   const shouldReduceMotion = useReducedMotion();
   const gradientId = useId();
   const drawerId = `telemetry-${id}`;
@@ -57,7 +57,7 @@ export function ProjectDashboard({ project }: ProjectDashboardProps) {
   const liveSample = series[series.length - 1] ?? dashboard.utilization;
 
   return (
-    <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#04060a]/80 p-3.5 sm:p-4">
+    <div className="mt-4 rounded-xl border border-white/[0.1] bg-[#04070d]/[0.95] p-4 sm:p-5">
       {/* Top telemetry status bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-2.5 font-mono text-[10px]">
         <div className="flex items-center gap-2 text-emerald">
@@ -176,17 +176,6 @@ export function ProjectDashboard({ project }: ProjectDashboardProps) {
               ))}
             </div>
           </div>
-
-          <ul className="space-y-1.5 font-mono text-[11px] leading-relaxed text-slate-300">
-            {bullets.map((bullet, idx) => (
-              <li key={idx} className="flex gap-2">
-                <span className="text-accent" aria-hidden="true">
-                  &bull;
-                </span>
-                <span>{bullet}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
     </div>

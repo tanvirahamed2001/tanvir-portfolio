@@ -13,7 +13,7 @@ export function Section({ id, index, label, title, children }: SectionProps) {
   return (
     <section
       id={id}
-      className="relative z-10 mx-auto w-[92vw] max-w-[1380px] border-b border-white/[0.08] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+      className="spatial-drift relative z-10 mx-auto w-[92vw] max-w-[1380px] border-b border-white/[0.08] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
     >
       <FadeIn>
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">

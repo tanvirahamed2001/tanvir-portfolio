@@ -205,14 +205,11 @@ export const siteContent: SiteContent = {
     hobbiesList: [
       { label: 'Football', href: '#hobby-football' },
       { label: 'Traveling', href: '#hobby-travel' },
-      { label: 'Anime', href: '#hobby-anime' },
-      { label: 'Virtual Adventures', href: '#hobby-gaming' },
+      { label: 'Video Games', href: '#hobby-gaming' },
     ],
     facts: [
-      { label: 'Education', value: 'BSc Computer Science · UCalgary (2026)' },
       { label: 'Active Roles', value: 'AI/ML Extern (Pfizer) · SWE (Sattar Metal)' },
       { label: 'Base', value: 'Calgary, AB · Open to relocation' },
-      { label: 'Core Focus', value: 'RAG Pipelines · SAP ERP · Spark Lakehouse' },
     ],
     football: {
       team: {
@@ -228,7 +225,7 @@ export const siteContent: SiteContent = {
       },
       player: {
         name: 'Cristiano Ronaldo',
-        role: 'All-Time Favorite Player · CR7',
+        role: 'All-Time Favorite Player · CR7 · The GOAT 🐐',
         portrait: '/images/about/cristiano-ronaldo.jpg',
         stats: [
           { label: 'UCL Titles', value: '5' },
@@ -607,6 +604,8 @@ export const siteContent: SiteContent = {
       'Human-Computer Interaction',
       'Database Systems',
       'Software Engineering',
+      'Cybersecurity',
+      'Data Structures and Algorithms',
     ],
     // TODO: add completed certificates with credential links; section is omitted while empty
     certifications: [],
