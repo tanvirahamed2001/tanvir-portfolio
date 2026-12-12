@@ -13,7 +13,7 @@ export function AboutSection() {
   const { football, travel, anime, gaming } = about;
 
   return (
-    <Section id="about" index="05" label="Operator Profile" title="About Me">
+    <Section id="about" index="06" label="Operator Profile" title="About Me">
       {/* Engineering Bio + Academic Overview */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <FadeIn className="lg:col-span-7">

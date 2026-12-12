@@ -7,7 +7,7 @@ import { Experience } from './components/sections/Experience';
 import { Skills } from './components/sections/Skills';
 import { CodingStats } from './components/sections/CodingStats';
 import { AboutSection } from './components/sections/AboutSection';
-import { ContactFooter } from './components/sections/ContactFooter';
+import { ContactFooter, SiteFooter } from './components/sections/ContactFooter';
 import { useCursorDynamics } from './hooks/useCursorDynamics';
 
 export function App() {
@@ -241,6 +241,7 @@ export function App() {
               cursorParallaxRef={normalizedRef}
               onPan={handlePan}
             />
+            <ContactFooter />
             <Projects />
             <Experience />
             <Skills />
@@ -248,7 +249,7 @@ export function App() {
             <AboutSection />
           </main>
 
-          <ContactFooter />
+          <SiteFooter />
         </div>
       </div>
     </div>

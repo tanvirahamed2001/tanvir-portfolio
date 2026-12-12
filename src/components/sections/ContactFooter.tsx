@@ -18,15 +18,15 @@ export function ContactFooter() {
   }
 
   return (
-    <footer
+    <section
       id="contact"
-      className="relative z-10 mx-auto w-[92vw] max-w-[1380px] px-4 pb-24 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:px-8"
+      className="relative z-10 mx-auto w-[92vw] max-w-[1380px] border-b border-white/[0.08] px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
     >
       <FadeIn>
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
-              06 // Uplink
+              01 // Uplink
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {contact.heading}
@@ -96,8 +96,15 @@ export function ContactFooter() {
           {copied ? 'Email address copied to clipboard.' : ''}
         </span>
       </FadeIn>
+    </section>
+  );
+}
 
-      <div className="mt-12 flex flex-col justify-between gap-2 border-t border-white/[0.08] pt-6 font-mono text-xs text-ink-muted sm:flex-row sm:items-center">
+export function SiteFooter() {
+  const { contact } = siteContent;
+  return (
+    <footer className="relative z-10 mx-auto w-[92vw] max-w-[1380px] px-4 pb-24 pt-6 sm:px-6 sm:pb-20 lg:px-8">
+      <div className="flex flex-col justify-between gap-2 font-mono text-xs text-ink-muted sm:flex-row sm:items-center">
         <p>{contact.footerLeft}</p>
         <p>{contact.footerRight}</p>
       </div>

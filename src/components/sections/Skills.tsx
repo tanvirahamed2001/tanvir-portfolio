@@ -7,7 +7,7 @@ export function Skills() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <Section id="stack" index="03" label="Technical Surface" title="Engineering Stack">
+    <Section id="stack" index="04" label="Technical Surface" title="Engineering Stack">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {siteContent.skills.map((group, idx) => (
           <FadeIn key={group.category} delay={idx * 0.04}>

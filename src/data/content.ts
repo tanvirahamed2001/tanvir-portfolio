@@ -174,12 +174,12 @@ export const siteContent: SiteContent = {
     brand: 'T.HIMEL // SOFTWARE_ENG',
     brandShort: 'TH // SWE',
     items: [
-      { label: '01.SYSTEMS', href: '#systems', id: 'systems' },
-      { label: '02.EXPERIENCE', href: '#experience', id: 'experience' },
-      { label: '03.STACK', href: '#stack', id: 'stack' },
-      { label: '04.TELEMETRY', href: '#telemetry', id: 'telemetry' },
-      { label: '05.ABOUT', href: '#about', id: 'about' },
-      { label: '06.UPLINK', href: '#contact', id: 'contact' },
+      { label: '01.UPLINK', href: '#contact', id: 'contact' },
+      { label: '02.SYSTEMS', href: '#systems', id: 'systems' },
+      { label: '03.EXPERIENCE', href: '#experience', id: 'experience' },
+      { label: '04.STACK', href: '#stack', id: 'stack' },
+      { label: '05.TELEMETRY', href: '#telemetry', id: 'telemetry' },
+      { label: '06.ABOUT', href: '#about', id: 'about' },
     ],
   },
   hero: {

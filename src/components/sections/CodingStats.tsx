@@ -72,7 +72,7 @@ export function CodingStats() {
   });
 
   return (
-    <Section id="telemetry" index="04" label="Live GitHub Activity" title="Coding Telemetry">
+    <Section id="telemetry" index="05" label="Live GitHub Activity" title="Coding Telemetry">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: 4 Stat Cards + Language Breakdown */}
         <div className="flex flex-col gap-5 lg:col-span-5">

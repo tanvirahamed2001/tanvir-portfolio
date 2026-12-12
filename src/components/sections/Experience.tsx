@@ -6,7 +6,7 @@ import { HolographicCard } from '../ui/HolographicCard';
 
 export function Experience() {
   return (
-    <Section id="experience" index="02" label="Production Timeline" title="Engineering Experience">
+    <Section id="experience" index="03" label="Production Timeline" title="Engineering Experience">
       <div className="relative ml-2 border-l border-white/10 pl-6 sm:ml-3 sm:pl-8">
         <div className="space-y-8">
           {siteContent.experience.map((item, idx) => (
