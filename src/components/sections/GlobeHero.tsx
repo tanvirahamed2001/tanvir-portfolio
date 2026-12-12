@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { Github, Linkedin } from 'lucide-react';
 import { siteContent } from '../../data/content';
 import { StarButton } from '../ui/StarButton';
@@ -23,6 +23,7 @@ const FRAGMENT_SHADER = `
   uniform vec2 u_rot;
   uniform float u_mode;
   uniform vec2 u_parallax;
+  uniform float u_zoom;
 
   float hash(vec3 p) {
     p = fract(p * 0.3183099 + 0.1);
@@ -67,8 +68,8 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
 
-    // Dynamic 3D camera shift with cursor sensitivity
-    vec3 ro = vec3(u_parallax.x * 0.24, -u_parallax.y * 0.24, 3.55);
+    // Dynamic 3D camera shift with cursor sensitivity + scroll zoom
+    vec3 ro = vec3(u_parallax.x * 0.24, -u_parallax.y * 0.24, u_zoom);
     vec3 rd = normalize(vec3(uv - u_parallax * 0.05, -1.42));
 
     // Starfield moves at a deeper parallax plane
@@ -198,6 +199,9 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
   const [webglFailed, setWebglFailed] = useState(false);
 
   const { hero } = siteContent;
+  const { scrollY } = useScroll();
+  const smoothHeroScroll = useSpring(scrollY, { stiffness: 120, damping: 24, mass: 0.3 });
+  const heroZoomScale = useTransform(smoothHeroScroll, [0, 600], [1, 1.09]);
 
   function selectMode(mode: number) {
     setShaderMode(mode);
@@ -218,6 +222,8 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     let rotY = -1.98;
     let targetRotX = 0.62;
     let targetRotY = -1.98;
+    let curZoom = 3.55;
+    let targetZoom = 3.55;
     let isDragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -276,6 +282,20 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     const uRot = gl.getUniformLocation(program, 'u_rot');
     const uMode = gl.getUniformLocation(program, 'u_mode');
     const uParallax = gl.getUniformLocation(program, 'u_parallax');
+    const uZoom = gl.getUniformLocation(program, 'u_zoom');
+
+    function onScroll() {
+      if (shouldReduceMotion) {
+        targetZoom = 3.55;
+        return;
+      }
+      const denom = Math.max(window.innerHeight * 0.85, 420);
+      const t = Math.min(1, Math.max(0, window.scrollY / denom));
+      targetZoom = 3.55 - t * 1.45;
+    }
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     function resize() {
       if (!canvas || !gl) return;
@@ -323,6 +343,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       gl.uniform2f(uRot, rotX, rotY);
       gl.uniform1f(uMode, modeRef.current);
       gl.uniform2f(uParallax, px, py);
+      gl.uniform1f(uZoom, curZoom);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
@@ -335,6 +356,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
         }
         rotX += (targetRotX - rotX) * 0.08;
         rotY += (targetRotY - rotY) * 0.08;
+        curZoom += (targetZoom - curZoom) * 0.075;
 
         drawSingleFrame(now);
 
@@ -360,6 +382,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
@@ -392,7 +415,10 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       {/* Left scrim for razor-sharp copy contrast */}
       <div className="hero-scrim pointer-events-none absolute inset-0 z-[2]" aria-hidden="true" />
 
-      <div className="relative z-[3] mx-auto w-full max-w-[1180px] px-6 pointer-events-none">
+      <motion.div
+        style={shouldReduceMotion ? undefined : { scale: heroZoomScale }}
+        className="relative z-[3] mx-auto w-full max-w-[1180px] px-6 pointer-events-none"
+      >
         <div className="hero-content mx-auto flex max-w-3xl flex-col items-center text-center">
           <h1 className="reveal-item delay-1 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4.25rem]">
             {hero.name}
@@ -435,7 +461,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
             </a>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Interactive 3D Globe HUD */}
       <div className="globe-hud pointer-events-none absolute bottom-6 left-6 right-6 z-[4] flex flex-col items-start gap-2.5 md:left-auto md:right-7 md:items-end">

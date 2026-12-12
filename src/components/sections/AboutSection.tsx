@@ -3,6 +3,7 @@ import { siteContent } from '../../data/content';
 import { FadeIn } from '../layout/Motion';
 import { Section } from '../layout/Section';
 import { HolographicCard } from '../ui/HolographicCard';
+import { JujutsuKaisenEffect } from '../ui/JujutsuKaisenEffect';
 import { MediaFrame } from '../ui/MediaFrame';
 
 export function AboutSection() {
@@ -266,14 +267,18 @@ export function AboutSection() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           {anime.map((item) => (
             <HolographicCard key={item.title} className="p-4">
-              <MediaFrame
-                src={item.image}
-                alt={`${item.title} poster artwork`}
-                aspectClass="aspect-[3/4]"
-                fallbackCode={item.tag}
-                fallbackLabel={item.title}
-                imgClassName="group-hover:scale-105"
-              />
+              {item.title === 'Jujutsu Kaisen' ? (
+                <JujutsuKaisenEffect />
+              ) : (
+                <MediaFrame
+                  src={item.image}
+                  alt={`${item.title} poster artwork`}
+                  aspectClass="aspect-[3/4]"
+                  fallbackCode={item.tag}
+                  fallbackLabel={item.title}
+                  imgClassName="group-hover:scale-105"
+                />
+              )}
               <div className="mt-4">
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-accent">
                   <span>{item.tag}</span>
@@ -296,7 +301,7 @@ export function AboutSection() {
         <div className="mb-5 flex items-center gap-2.5">
           <Gamepad2 className="h-4 w-4 text-rose-400" aria-hidden="true" />
           <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-rose-300">
-            SUB_04 // ARCANA SPOTLIGHT — VIDEO GAMES
+            SUB_04 // VIDEO GAMES — FAVORITE VIDEO GAME
           </h3>
         </div>
 
@@ -306,11 +311,11 @@ export function AboutSection() {
               <MediaFrame
                 src={gaming.image}
                 videoSources={gaming.videos}
-                alt="Dota 2 Terrorblade Fractal Horns of Inner Abysm Arcana animation"
+                alt="Dota 2 Terrorblade Fractal Horns of Inner Abysm animation"
                 aspectClass="aspect-video"
                 fit="cover"
-                fallbackCode="DOTA_2 // ARCANA"
-                fallbackLabel={`${gaming.hero} — ${gaming.arcana}`}
+                fallbackCode="DOTA_2 // FAVORITE_GAME"
+                fallbackLabel={`${gaming.game} — ${gaming.hero}`}
                 backdropClassName="bg-[radial-gradient(circle_at_50%_55%,rgba(244,63,94,0.34),rgba(56,189,248,0.14)_48%,#050811_80%)]"
                 className="border-rose-500/35 shadow-[0_0_30px_rgba(244,63,94,0.2)]"
               />
@@ -319,24 +324,24 @@ export function AboutSection() {
             <div className="lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                 <span className="rounded border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-rose-300">
-                  {gaming.game}
+                  FAVORITE VIDEO GAME
                 </span>
                 <span className="rounded border border-accent/35 bg-accent/10 px-2.5 py-0.5 text-accent">
-                  ARCANA EQUIPPED
+                  MOBA // COMPETITIVE
                 </span>
               </div>
 
               <h4 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                {gaming.hero}
+                {gaming.game}
               </h4>
               <p className="mt-1 font-mono text-xs text-rose-300 sm:text-sm">
-                {gaming.arcana}
+                Favorite Hero: {gaming.hero} · {gaming.arcana}
               </p>
 
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <div className="rounded-lg border border-white/[0.08] bg-[#04060a]/80 p-3">
                   <p className="font-mono text-[9px] uppercase tracking-wider text-ink-muted">
-                    Title
+                    Favorite Video Game
                   </p>
                   <p className="mt-0.5 font-mono text-xs font-semibold text-ink">
                     {gaming.game}
@@ -344,15 +349,15 @@ export function AboutSection() {
                 </div>
                 <div className="rounded-lg border border-white/[0.08] bg-[#04060a]/80 p-3">
                   <p className="font-mono text-[9px] uppercase tracking-wider text-ink-muted">
-                    Cosmetic Tier
+                    Main Hero
                   </p>
                   <p className="mt-0.5 font-mono text-xs font-semibold text-rose-300">
-                    Prismatic Arcana
+                    {gaming.hero}
                   </p>
                 </div>
                 <div className="rounded-lg border border-white/[0.08] bg-[#04060a]/80 p-3">
                   <p className="font-mono text-[9px] uppercase tracking-wider text-ink-muted">
-                    Signature
+                    Abilities
                   </p>
                   <p className="mt-0.5 font-mono text-xs font-semibold text-accent">
                     {gaming.signature}

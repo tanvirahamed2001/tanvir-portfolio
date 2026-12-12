@@ -194,14 +194,14 @@ export const siteContent: SiteContent = {
   about: {
     paragraphs: [
       "I'm a Computer Science graduate from the University of Calgary (2026). I like problems where the data is messy and the stakes are real: extracting fields from noisy scanned documents, keeping a distributed game alive when a server crashes, or helping a metal company track shipments from plant to customer. I care about clean, maintainable code, measurable results, and building things people actually use.",
-      "Right now I'm building RAG and data extraction pipelines in an AI/ML externship in partnership with Pfizer, and experimenting with Amazon Kiro and Amazon Bedrock for AI-assisted development. I speak English, Bengali, Hindi, Urdu, and basic Arabic, and I've spent 4+ years tutoring, so I'm comfortable explaining technical work to anyone.",
+      "Right now I'm building RAG and data extraction pipelines in an AI/ML externship in partnership with Pfizer, and experimenting with Amazon Kiro and Amazon Bedrock for AI-assisted development. I speak English, Bengali, Hindi, Urdu, and basic Arabic.",
     ],
     spokenLanguages: ['English', 'Bengali', 'Hindi', 'Urdu', 'Basic Arabic'],
     facts: [
       { label: 'Education', value: 'BSc Computer Science · UCalgary (2026)' },
       { label: 'Active Roles', value: 'AI/ML Extern (Pfizer) · SWE (Sattar Metal)' },
       { label: 'Base', value: 'Calgary, AB · Open to relocation' },
-      { label: 'Instruction', value: 'Math Instructor · Mathnasium (Oct 2022 – Dec 2024)' },
+      { label: 'Core Focus', value: 'RAG Pipelines · SAP ERP · Spark Lakehouse' },
     ],
     football: {
       team: {
@@ -334,17 +334,6 @@ export const siteContent: SiteContent = {
         'Built Power BI reporting on receivables aging and payment history for the finance team.',
       ],
       tags: ['Java', 'React.js', 'Node.js', 'REST APIs', 'SAP ERP', 'AWS', 'Power BI', 'SQL'],
-    },
-    {
-      id: 'math-instructor-mathnasium',
-      role: 'Math Instructor',
-      company: 'Mathnasium',
-      period: 'Oct 2022 to Dec 2024',
-      metric: 'OCT 2022 – DEC 2024',
-      bullets: [
-        'Delivered mathematics instruction at Mathnasium from October 2022 to December 2024.',
-      ],
-      tags: [],
     },
   ],
   projects: [
