@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BootLoader } from './components/BootLoader';
 import { Navbar } from './components/layout/Navbar';
 import { GlobeHero } from './components/sections/GlobeHero';
@@ -13,8 +13,9 @@ import { useCursorDynamics } from './hooks/useCursorDynamics';
 export function App() {
   const [fps, setFps] = useState(60);
   const [appReady, setAppReady] = useState(false);
+  const panRatioRef = useRef(0.5);
 
-  const { normalizedRef, reticleRef } = useCursorDynamics({
+  const { normalizedRef } = useCursorDynamics({
     sensitivity: 1.15,
     damping: 0.08,
   });
@@ -23,10 +24,120 @@ export function App() {
     setAppReady(true);
   }, []);
 
+  const handlePan = useCallback((dir: 'left' | 'center' | 'right') => {
+    const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+    const ratio = dir === 'left' ? 0 : dir === 'right' ? 1 : 0.5;
+    panRatioRef.current = ratio;
+    const targetX = Math.round(maxX * ratio);
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      left: targetX,
+      top: window.scrollY,
+      behavior: prefersReduced ? 'auto' : 'smooth',
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+    if (maxX > 0) {
+      window.scrollTo({
+        left: Math.round(maxX / 2),
+        top: window.scrollY,
+        behavior: 'instant' as ScrollBehavior,
+      });
+      panRatioRef.current = 0.5;
+    }
+  }, []);
+
+  useEffect(() => {
+    function onScrollPanTrack() {
+      const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      if (maxX > 4) {
+        panRatioRef.current = Math.min(1, Math.max(0, window.scrollX / maxX));
+      }
+    }
+
+    function onViewportResize() {
+      const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      if (maxX > 0) {
+        window.scrollTo({
+          left: Math.round(maxX * panRatioRef.current),
+          top: window.scrollY,
+          behavior: 'instant' as ScrollBehavior,
+        });
+      }
+    }
+
+    function onKeyDown(e: KeyboardEvent) {
+      const activeTag = document.activeElement?.tagName;
+      if (
+        activeTag === 'INPUT' ||
+        activeTag === 'TEXTAREA' ||
+        activeTag === 'SELECT' ||
+        (document.activeElement as HTMLElement | null)?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        if (maxX <= 0) return;
+        e.preventDefault();
+        const delta = e.key === 'ArrowLeft' ? -Math.round(maxX * 0.5) : Math.round(maxX * 0.5);
+        const nextX = Math.max(0, Math.min(maxX, window.scrollX + delta));
+        panRatioRef.current = nextX / maxX;
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+          left: nextX,
+          top: window.scrollY,
+          behavior: prefersReduced ? 'auto' : 'smooth',
+        });
+      }
+    }
+
+    function onAnchorClick(e: MouseEvent) {
+      const anchor = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!anchor || e.defaultPrevented) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href.length < 2) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+
+      e.preventDefault();
+      const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const centerX = Math.round(maxX / 2);
+      panRatioRef.current = 0.5;
+      const top =
+        href === '#top'
+          ? 0
+          : Math.max(0, target.getBoundingClientRect().top + window.scrollY - 76);
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top,
+        left: centerX,
+        behavior: prefersReduced ? 'auto' : 'smooth',
+      });
+      window.history.replaceState(null, '', href);
+    }
+
+    window.addEventListener('scroll', onScrollPanTrack, { passive: true });
+    window.addEventListener('resize', onViewportResize);
+    window.addEventListener('orientationchange', onViewportResize);
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('click', onAnchorClick);
+
+    return () => {
+      window.removeEventListener('scroll', onScrollPanTrack);
+      window.removeEventListener('resize', onViewportResize);
+      window.removeEventListener('orientationchange', onViewportResize);
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('click', onAnchorClick);
+    };
+  }, []);
+
   return (
-    <div className="relative min-h-screen bg-canvas text-ink">
+    <div className="relative min-h-dvh-safe bg-canvas text-ink">
       <BootLoader onComplete={handleBootComplete} />
-      <div ref={reticleRef} className="hud-reticle" aria-hidden="true" />
 
       <a
         href="#main-content"
@@ -38,16 +149,41 @@ export function App() {
       <div className={appReady ? 'app-ready' : ''}>
         <Navbar fps={fps} />
 
-        <main id="main-content" className="relative">
-          <GlobeHero onFpsUpdate={setFps} cursorParallaxRef={normalizedRef} />
-          <Projects />
-          <Experience />
-          <Skills />
-          <CodingStats />
-          <AboutSection />
-        </main>
+        <div className="spatial-stage relative min-h-dvh-safe w-[164vw] sm:w-[160vw] lg:w-[156vw]">
+          {/* Outer lateral wing orbit telemetry markers */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-3 z-[2] hidden select-none sm:left-6 sm:block"
+          >
+            <div className="sticky top-24 font-mono text-[10px] tracking-[0.16em] text-accent/55">
+              WEST SECTOR // -77&deg; ORBIT
+            </div>
+          </div>
 
-        <ContactFooter />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-3 z-[2] hidden select-none sm:right-6 sm:block"
+          >
+            <div className="sticky top-24 font-mono text-[10px] tracking-[0.16em] text-accent/55">
+              EAST SECTOR // +77&deg; ORBIT
+            </div>
+          </div>
+
+          <main id="main-content" className="relative">
+            <GlobeHero
+              onFpsUpdate={setFps}
+              cursorParallaxRef={normalizedRef}
+              onPan={handlePan}
+            />
+            <Projects />
+            <Experience />
+            <Skills />
+            <CodingStats />
+            <AboutSection />
+          </main>
+
+          <ContactFooter />
+        </div>
       </div>
     </div>
   );

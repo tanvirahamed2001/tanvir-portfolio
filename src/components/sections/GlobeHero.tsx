@@ -7,6 +7,7 @@ import { StarButton } from '../ui/StarButton';
 interface GlobeHeroProps {
   onFpsUpdate: (fps: number) => void;
   cursorParallaxRef?: RefObject<{ x: number; y: number }>;
+  onPan?: (dir: 'left' | 'center' | 'right') => void;
 }
 
 const VERTEX_SHADER = `
@@ -24,6 +25,7 @@ const FRAGMENT_SHADER = `
   uniform float u_mode;
   uniform vec2 u_parallax;
   uniform float u_zoom;
+  uniform vec2 u_orbit;
 
   float hash(vec3 p) {
     p = fract(p * 0.3183099 + 0.1);
@@ -68,15 +70,23 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
 
-    // Dynamic 3D camera shift with cursor sensitivity + scroll zoom
-    vec3 ro = vec3(u_parallax.x * 0.24, -u_parallax.y * 0.24, u_zoom);
-    vec3 rd = normalize(vec3(uv - u_parallax * 0.05, -1.42));
+    // Orbital camera rotating around the globe with scroll & horizontal pan + subtle cursor parallax
+    mat3 camOrbit = rotY(u_orbit.x) * rotX(u_orbit.y);
+    vec3 ro = camOrbit * vec3(u_parallax.x * 0.22, -u_parallax.y * 0.22, u_zoom);
+    vec3 rd = camOrbit * normalize(vec3(uv - u_parallax * 0.045, -1.42));
 
-    // Starfield moves at a deeper parallax plane
+    // 3D spherical skybox starfield
     vec3 bgCol = vec3(0.015, 0.024, 0.039);
-    float starHash = hash(floor(vec3((uv + u_parallax * 0.035) * 220.0, 1.0)));
-    if (starHash > 0.994) {
-      bgCol += vec3(0.35, 0.55, 0.85) * (starHash - 0.994) * 140.0;
+    float skyLon = atan(rd.z, rd.x);
+    float skyLat = asin(clamp(rd.y, -1.0, 1.0));
+    vec2 skyGrid = vec2(skyLon * 46.0, skyLat * 46.0);
+    vec2 skyCell = floor(skyGrid);
+    vec2 skyF = fract(skyGrid) - 0.5;
+    float starSeed = hash(vec3(skyCell, 1.0));
+    if (starSeed > 0.88) {
+      vec2 starOffset = (vec2(hash(vec3(skyCell, 2.0)), hash(vec3(skyCell, 3.0))) - 0.5) * 0.62;
+      float starDot = smoothstep(0.11, 0.0, length(skyF - starOffset));
+      bgCol += vec3(0.38, 0.62, 0.95) * starDot * (0.45 + 0.55 * (starSeed - 0.88) * 8.3);
     }
 
     // Ray-sphere intersection (R = 1.0)
@@ -130,7 +140,7 @@ const FRAGMENT_SHADER = `
         vec3 ocean = vec3(0.02, 0.05, 0.10);
         vec3 landCol = vec3(0.06, 0.14, 0.24);
         vec3 surface = mix(ocean, landCol, land);
-        surface *= (0.28 + 0.72 * terminator);
+        surface *= (0.34 + 0.66 * terminator);
         surface += vec3(0.10, 0.55, 0.85) * coast * 0.55;
         surface += vec3(0.08, 0.35, 0.55) * grid * 0.22;
         surface += vec3(0.22, 0.85, 1.0) * nodes * 1.1;
@@ -187,7 +197,7 @@ const SHADER_MODES = [
   { mode: 2, label: 'THERMAL' },
 ] as const;
 
-export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
+export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const modeRef = useRef(0);
   const parallaxRef = useRef(cursorParallaxRef);
@@ -215,12 +225,23 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       return;
     }
 
+    function getBaseZoom() {
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      if (aspect < 0.68) return 4.45;
+      if (aspect < 1.05) return 3.85;
+      return 3.45;
+    }
+
     let rotX = 0.62;
     let rotY = -1.98;
     let targetRotX = 0.62;
     let targetRotY = -1.98;
-    let curZoom = 5.6;
-    let targetZoom = 5.6;
+    let curOrbitAz = 0;
+    let curOrbitEl = 0;
+    let targetOrbitAz = 0;
+    let targetOrbitEl = 0;
+    let curZoom = getBaseZoom();
+    let targetZoom = curZoom;
     let isDragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -280,15 +301,20 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     const uMode = gl.getUniformLocation(program, 'u_mode');
     const uParallax = gl.getUniformLocation(program, 'u_parallax');
     const uZoom = gl.getUniformLocation(program, 'u_zoom');
+    const uOrbit = gl.getUniformLocation(program, 'u_orbit');
 
     function onScroll() {
       if (shouldReduceMotion) {
-        targetZoom = 5.6;
+        targetOrbitAz = 0;
+        targetOrbitEl = 0;
         return;
       }
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      targetZoom = 5.6 - progress * 4.22;
+      const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progY = Math.min(1, Math.max(0, window.scrollY / maxY));
+      const maxX = document.documentElement.scrollWidth - window.innerWidth;
+      const panNorm = maxX > 4 ? (window.scrollX / maxX - 0.5) * 2 : 0;
+      targetOrbitAz = progY * Math.PI * 2.0 + panNorm * 1.35;
+      targetOrbitEl = Math.sin(progY * Math.PI * 2.0) * 0.36;
     }
 
     onScroll();
@@ -302,13 +328,15 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       canvas.width = canvas.clientWidth * dpr;
       canvas.height = canvas.clientHeight * dpr;
       gl.viewport(0, 0, canvas.width, canvas.height);
+      targetZoom = getBaseZoom();
+      onScroll();
     }
 
     resize();
     window.addEventListener('resize', resize);
 
     function onPointerDown(e: PointerEvent) {
-      if (!canvas) return;
+      if (!canvas || e.pointerType !== 'mouse') return;
       isDragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -343,6 +371,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       gl.uniform1f(uMode, modeRef.current);
       gl.uniform2f(uParallax, px, py);
       gl.uniform1f(uZoom, curZoom);
+      gl.uniform2f(uOrbit, curOrbitAz, curOrbitEl);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
@@ -355,13 +384,15 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
         }
         rotX += (targetRotX - rotX) * 0.08;
         rotY += (targetRotY - rotY) * 0.08;
-        curZoom += (targetZoom - curZoom) * 0.085;
+        curOrbitAz += (targetOrbitAz - curOrbitAz) * 0.085;
+        curOrbitEl += (targetOrbitEl - curOrbitEl) * 0.085;
+        curZoom += (targetZoom - curZoom) * 0.1;
 
         drawSingleFrame(now);
 
         if (now - lastHudUpdate >= 100) {
-          const latDeg = (rotX * 57.2958).toFixed(2);
-          const lonDeg = ((((rotY * 57.2958) % 360) + 540) % 360 - 180).toFixed(2);
+          const latDeg = ((rotX - curOrbitEl) * 57.2958).toFixed(2);
+          const lonDeg = (((((rotY + curOrbitAz) * 57.2958) % 360) + 540) % 360 - 180).toFixed(2);
           setCoords({ lat: latDeg, lon: lonDeg });
           lastHudUpdate = now;
         }
@@ -393,12 +424,12 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
   return (
     <section
       id="top"
-      className="pointer-events-none relative flex min-h-screen items-center border-b border-white/[0.08] pb-24 pt-24 sm:pb-16"
+      className="pointer-events-none relative flex min-h-dvh-safe items-center border-b border-white/[0.08] pb-24 pt-24 sm:pb-16"
     >
       {webglFailed ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 h-screen w-screen"
+          className="pointer-events-none fixed inset-0 z-0 h-dvh-safe w-screen"
           style={{
             background:
               'radial-gradient(circle at 72% 48%, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.08) 38%, #04060a 72%)',
@@ -407,9 +438,9 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       ) : (
         <canvas
           ref={canvasRef}
-          aria-label="Interactive 3D WebGL Globe — drag to orbit"
-          style={{ touchAction: 'pan-y' }}
-          className="pointer-events-auto fixed inset-0 z-0 h-screen w-screen cursor-grab active:cursor-grabbing"
+          aria-label="Interactive 3D WebGL Globe"
+          style={{ touchAction: 'pan-x pan-y' }}
+          className="pointer-events-auto fixed inset-0 z-0 h-dvh-safe w-screen"
         />
       )}
 
@@ -419,7 +450,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
         aria-hidden="true"
       />
 
-      <div className="pointer-events-none relative z-10 mx-auto w-full max-w-[1180px] px-6">
+      <div className="pointer-events-none relative z-10 mx-auto w-[92vw] max-w-[1380px] px-4 sm:px-6 lg:px-8">
         <div className="hero-content mx-auto flex max-w-3xl flex-col items-center text-center">
           <h1 className="reveal-item delay-1 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4.25rem]">
             {hero.name}
@@ -465,15 +496,53 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       </div>
 
       {/* Interactive 3D Globe HUD */}
-      <div className="globe-hud pointer-events-none absolute bottom-6 left-6 right-6 z-10 flex flex-col items-start gap-2.5 md:left-auto md:right-7 md:items-end">
-        <div className="rounded-md border border-white/[0.08] bg-[#04060a]/80 px-3 py-1.5 font-mono text-[11px] text-ink-secondary backdrop-blur-md">
-          ORBIT: <span className="tabular-nums text-accent">{coords.lat}&deg;, {coords.lon}&deg;</span> // DRAG GLOBE
+      <div className="globe-hud pointer-events-none fixed bottom-3 right-3 z-30 flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 sm:bottom-5 sm:right-6 sm:gap-2.5">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="hidden rounded-md border border-white/[0.08] bg-[#04060a]/80 px-2.5 py-1 font-mono text-[10px] text-ink-secondary backdrop-blur-md sm:block sm:text-[11px]">
+            ORBIT: <span className="tabular-nums text-accent">{coords.lat}&deg;, {coords.lon}&deg;</span>
+          </div>
+
+          {onPan && (
+            <div
+              role="group"
+              aria-label="Lateral Orbit Pan"
+              className="pointer-events-auto flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#04060a]/85 p-1 backdrop-blur-md"
+            >
+              <button
+                type="button"
+                onClick={() => onPan('left')}
+                aria-label="Pan left orbit wing"
+                title="Pan left orbit"
+                className="rounded-[5px] px-2 py-1 font-mono text-[11px] text-ink-secondary transition hover:bg-white/[0.06] hover:text-accent"
+              >
+                &larr;
+              </button>
+              <button
+                type="button"
+                onClick={() => onPan('center')}
+                aria-label="Center page view"
+                title="Center view"
+                className="rounded-[5px] px-2 py-1 font-mono text-[11px] text-ink-secondary transition hover:bg-white/[0.06] hover:text-accent"
+              >
+                &#9678;
+              </button>
+              <button
+                type="button"
+                onClick={() => onPan('right')}
+                aria-label="Pan right orbit wing"
+                title="Pan right orbit"
+                className="rounded-[5px] px-2 py-1 font-mono text-[11px] text-ink-secondary transition hover:bg-white/[0.06] hover:text-accent"
+              >
+                &rarr;
+              </button>
+            </div>
+          )}
         </div>
 
         <div
           role="group"
           aria-label="Shader Render Mode"
-          className="pointer-events-auto flex gap-1.5 rounded-lg border border-white/[0.08] bg-[#04060a]/85 p-1 backdrop-blur-md"
+          className="pointer-events-auto flex gap-1 rounded-lg border border-white/[0.08] bg-[#04060a]/85 p-1 backdrop-blur-md sm:gap-1.5"
         >
           {SHADER_MODES.map((item) => {
             const active = shaderMode === item.mode;
@@ -483,7 +552,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
                 type="button"
                 onClick={() => selectMode(item.mode)}
                 aria-pressed={active}
-                className={`rounded-[5px] px-2.5 py-1.5 font-mono text-[11px] transition ${
+                className={`rounded-[5px] px-2 py-1 font-mono text-[10px] transition sm:px-2.5 sm:py-1.5 sm:text-[11px] ${
                   active
                     ? 'bg-accent/[0.16] text-accent'
                     : 'text-ink-secondary hover:text-ink'

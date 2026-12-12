@@ -50,22 +50,22 @@ export function Navbar({ fps }: NavbarProps) {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-[#04060a]/75 backdrop-blur-md">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-4 px-6"
+        className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 lg:px-8"
       >
-        {/* Very-left ambient music toggle */}
+        {/* Very-left ambient music icon button */}
         <div className="flex shrink-0 items-center">
           <AudioToggle />
         </div>
 
-        {/* Desktop HUD links */}
-        <ul className="hidden items-center gap-5 lg:flex">
+        {/* Tablet & Desktop HUD links */}
+        <ul className="hidden items-center gap-3.5 md:flex lg:gap-6">
           {siteContent.nav.items.map((item) => {
             const isActive = activeId === item.id;
             return (
               <li key={item.id}>
                 <a
                   href={item.href}
-                  className={`font-mono text-xs transition ${
+                  className={`font-mono text-[11px] transition lg:text-xs ${
                     isActive ? 'text-accent' : 'text-ink-secondary hover:text-accent'
                   }`}
                 >
@@ -83,7 +83,7 @@ export function Navbar({ fps }: NavbarProps) {
             aria-label="Renderer telemetry"
           >
             <span className="tabular-nums text-ink">{fps} FPS</span>
-            <span>GLSL ES 1.0</span>
+            <span className="hidden lg:inline">GLSL ES 1.0</span>
           </div>
 
           <button
@@ -92,7 +92,7 @@ export function Navbar({ fps }: NavbarProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-white/10 bg-surface text-ink transition hover:border-accent/50 lg:hidden"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-white/10 bg-surface text-ink transition hover:border-accent/50 md:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -103,11 +103,11 @@ export function Navbar({ fps }: NavbarProps) {
         </div>
       </nav>
 
-      {/* Mobile drawer */}
+      {/* Mobile drawer (< 768px) */}
       {mobileOpen && (
         <div
           id="mobile-nav"
-          className="border-t border-white/[0.08] bg-[#070a10]/95 px-6 py-4 backdrop-blur-xl lg:hidden"
+          className="border-t border-white/[0.08] bg-[#070a10]/95 px-6 py-4 backdrop-blur-xl md:hidden"
         >
           <ul className="flex flex-col gap-1">
             {siteContent.nav.items.map((item) => {

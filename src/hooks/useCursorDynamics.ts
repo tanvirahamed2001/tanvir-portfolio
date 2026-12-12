@@ -12,7 +12,6 @@ export function useCursorDynamics({
   damping = 0.08,
 }: CursorOptions = {}) {
   const normalizedRef = useRef({ x: 0, y: 0 });
-  const reticleRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,17 +23,10 @@ export function useCursorDynamics({
     let curX = 0;
     let curY = 0;
 
-    let rawTargetX = window.innerWidth / 2;
-    let rawTargetY = window.innerHeight / 2;
-    let rawCurX = rawTargetX;
-    let rawCurY = rawTargetY;
-
     const root = document.documentElement;
     root.style.setProperty('--cursor-sens', String(sensitivity));
 
     const onPointerMove = (e: PointerEvent) => {
-      rawTargetX = e.clientX;
-      rawTargetY = e.clientY;
       targetX = (e.clientX / window.innerWidth) * 2 - 1;
       targetY = (e.clientY / window.innerHeight) * 2 - 1;
 
@@ -73,18 +65,12 @@ export function useCursorDynamics({
     const tick = () => {
       curX += (targetX - curX) * damping;
       curY += (targetY - curY) * damping;
-      rawCurX += (rawTargetX - rawCurX) * (damping * 1.6);
-      rawCurY += (rawTargetY - rawCurY) * (damping * 1.6);
 
       normalizedRef.current.x = curX * sensitivity;
       normalizedRef.current.y = curY * sensitivity;
 
       root.style.setProperty('--mx', curX.toFixed(4));
       root.style.setProperty('--my', curY.toFixed(4));
-
-      if (reticleRef.current) {
-        reticleRef.current.style.transform = `translate3d(${rawCurX}px, ${rawCurY}px, 0)`;
-      }
 
       rafId = requestAnimationFrame(tick);
     };
@@ -98,5 +84,5 @@ export function useCursorDynamics({
     };
   }, [sensitivity, damping]);
 
-  return { normalizedRef, reticleRef };
+  return { normalizedRef };
 }

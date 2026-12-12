@@ -31,16 +31,28 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     background-color: var(--bg);
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  html {
     color: var(--text);
     font-family: var(--font-sans);
     color-scheme: dark;
   }
 
-  body {
-    background-color: var(--bg);
-    overflow-x: hidden;
+  .min-h-dvh-safe {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .h-dvh-safe {
+    height: 100vh;
+    height: 100dvh;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -282,37 +294,7 @@
   opacity: 1;
 }
 
-/* Custom Trailing HUD Cursor Reticle */
-.hud-reticle {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 28px;
-  height: 28px;
-  margin-left: -14px;
-  margin-top: -14px;
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1500;
-  will-change: transform;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hud-reticle::after {
-  content: '';
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .hud-reticle {
-    display: none;
-  }
   .hero-content,
   .globe-hud,
   .sys-card {
