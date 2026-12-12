@@ -20,13 +20,14 @@ export function Section({ id, index, label, title, children }: SectionProps) {
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 130,
-    damping: 24,
-    mass: 0.35,
+    stiffness: 180,
+    damping: 22,
+    mass: 0.28,
   });
 
-  const scale = useTransform(smoothProgress, [0, 0.38, 0.72, 1], [0.935, 1.0, 1.0, 0.96]);
-  const opacity = useTransform(smoothProgress, [0, 0.35, 0.75, 1], [0.55, 1, 1, 0.75]);
+  const scale = useTransform(smoothProgress, [0, 0.18, 0.84, 1], [0.85, 1.0, 1.0, 0.88]);
+  const opacity = useTransform(smoothProgress, [0, 0.18, 0.84, 1], [0.28, 1, 1, 0.35]);
+  const y = useTransform(smoothProgress, [0, 0.18, 0.84, 1], [36, 0, 0, -28]);
 
   return (
     <section
@@ -35,7 +36,11 @@ export function Section({ id, index, label, title, children }: SectionProps) {
       className="relative z-10 mx-auto max-w-[1180px] border-b border-white/[0.08] px-6 py-20 sm:py-24"
     >
       <motion.div
-        style={shouldReduceMotion ? undefined : { scale, opacity, willChange: 'transform, opacity' }}
+        style={
+          shouldReduceMotion
+            ? undefined
+            : { scale, opacity, y, willChange: 'transform, opacity' }
+        }
       >
         <FadeIn>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">

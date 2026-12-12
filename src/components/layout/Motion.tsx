@@ -17,10 +17,16 @@ export function FadeIn({ children, className, delay = 0 }: FadeInProps) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.35, ease: 'easeOut', delay }}
+      initial={{ opacity: 0, scale: 0.86, y: 28 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      viewport={{ once: false, amount: 0.1, margin: '-30px' }}
+      transition={{
+        type: 'spring',
+        stiffness: 250,
+        damping: 22,
+        mass: 0.65,
+        delay,
+      }}
     >
       {children}
     </motion.div>
@@ -42,8 +48,8 @@ export function HoverCard({ children, className }: HoverCardProps) {
   return (
     <motion.div
       className={className}
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.18, ease: 'easeOut' }}
+      whileHover={{ scale: 1.02, y: -4 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 20 }}
     >
       {children}
     </motion.div>

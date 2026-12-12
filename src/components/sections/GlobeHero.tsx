@@ -200,8 +200,10 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
 
   const { hero } = siteContent;
   const { scrollY } = useScroll();
-  const smoothHeroScroll = useSpring(scrollY, { stiffness: 120, damping: 24, mass: 0.3 });
-  const heroZoomScale = useTransform(smoothHeroScroll, [0, 600], [1, 1.09]);
+  const smoothHeroScroll = useSpring(scrollY, { stiffness: 170, damping: 22, mass: 0.28 });
+  const heroZoomScale = useTransform(smoothHeroScroll, [0, 560], [1, 1.24]);
+  const heroZoomY = useTransform(smoothHeroScroll, [0, 560], [0, -32]);
+  const heroZoomOpacity = useTransform(smoothHeroScroll, [0, 560], [1, 0.18]);
 
   function selectMode(mode: number) {
     setShaderMode(mode);
@@ -222,8 +224,8 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     let rotY = -1.98;
     let targetRotX = 0.62;
     let targetRotY = -1.98;
-    let curZoom = 3.55;
-    let targetZoom = 3.55;
+    let curZoom = 3.65;
+    let targetZoom = 3.65;
     let isDragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -286,12 +288,12 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
 
     function onScroll() {
       if (shouldReduceMotion) {
-        targetZoom = 3.55;
+        targetZoom = 3.65;
         return;
       }
       const denom = Math.max(window.innerHeight * 0.85, 420);
       const t = Math.min(1, Math.max(0, window.scrollY / denom));
-      targetZoom = 3.55 - t * 1.45;
+      targetZoom = 3.65 - t * 2.03;
     }
 
     onScroll();
@@ -356,7 +358,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
         }
         rotX += (targetRotX - rotX) * 0.08;
         rotY += (targetRotY - rotY) * 0.08;
-        curZoom += (targetZoom - curZoom) * 0.075;
+        curZoom += (targetZoom - curZoom) * 0.095;
 
         drawSingleFrame(now);
 
@@ -416,7 +418,11 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       <div className="hero-scrim pointer-events-none absolute inset-0 z-[2]" aria-hidden="true" />
 
       <motion.div
-        style={shouldReduceMotion ? undefined : { scale: heroZoomScale }}
+        style={
+          shouldReduceMotion
+            ? undefined
+            : { scale: heroZoomScale, y: heroZoomY, opacity: heroZoomOpacity }
+        }
         className="relative z-[3] mx-auto w-full max-w-[1180px] px-6 pointer-events-none"
       >
         <div className="hero-content mx-auto flex max-w-3xl flex-col items-center text-center">

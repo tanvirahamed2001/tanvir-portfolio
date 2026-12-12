@@ -2,7 +2,9 @@ import { Compass, Film, Gamepad2, GraduationCap, MapPin, Shield, Trophy } from '
 import { siteContent } from '../../data/content';
 import { FadeIn } from '../layout/Motion';
 import { Section } from '../layout/Section';
+import { CodeGeassEffect } from '../ui/CodeGeassEffect';
 import { HolographicCard } from '../ui/HolographicCard';
+import { HunterXHunterEffect } from '../ui/HunterXHunterEffect';
 import { JujutsuKaisenEffect } from '../ui/JujutsuKaisenEffect';
 import { MediaFrame } from '../ui/MediaFrame';
 
@@ -296,7 +298,11 @@ export function AboutSection() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           {anime.map((item) => (
             <HolographicCard key={item.title} className="p-4">
-              {item.title === 'Jujutsu Kaisen' ? (
+              {item.title === 'Code Geass' ? (
+                <CodeGeassEffect />
+              ) : item.title === 'Hunter x Hunter' ? (
+                <HunterXHunterEffect />
+              ) : item.title === 'Jujutsu Kaisen' ? (
                 <JujutsuKaisenEffect />
               ) : (
                 <MediaFrame
