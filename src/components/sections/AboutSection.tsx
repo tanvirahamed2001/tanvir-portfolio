@@ -43,10 +43,17 @@ export function AboutSection() {
         <FadeIn delay={0.06} className="lg:col-span-5">
           <HolographicCard className="h-full p-6 sm:p-7">
             <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-accent/35 bg-accent/10 font-mono text-sm font-bold text-accent">
-                  TH
-                </div>
+              <div className="flex items-center gap-3.5">
+                <MediaFrame
+                  src={education.logo}
+                  alt="University of Calgary Dinos logo"
+                  aspectClass="aspect-square w-14 shrink-0"
+                  fit="contain"
+                  fallbackCode="UC"
+                  fallbackLabel="UCalgary Dinos"
+                  className="border-rose-500/30 bg-white/[0.06]"
+                  imgClassName="!p-1.5"
+                />
                 <div>
                   <h3 className="font-display text-base font-bold text-ink">
                     {education.degree}
@@ -91,9 +98,31 @@ export function AboutSection() {
         </FadeIn>
       </div>
 
+      {/* Hobbies Intro Header + Quick Jump List */}
+      <FadeIn delay={0.04} className="mt-14">
+        <div className="rounded-xl border border-white/[0.08] bg-[rgba(12,16,24,0.72)] p-5 backdrop-blur-md sm:p-6">
+          <h3 className="font-display text-base font-semibold text-ink sm:text-lg">
+            {about.hobbiesHeader}
+          </h3>
+          <ul className="mt-3.5 flex flex-wrap gap-2" aria-label="Hobbies">
+            {about.hobbiesList.map((hobby, idx) => (
+              <li key={hobby.href}>
+                <a
+                  href={hobby.href}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#04060a]/80 px-3 py-1 font-mono text-xs text-accent transition hover:border-accent hover:bg-accent/10"
+                >
+                  <span className="text-ink-muted">0{idx + 1}.</span>
+                  <span>{hobby.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </FadeIn>
+
       {/* Sub-Section 01 — Football */}
-      <FadeIn delay={0.05} className="mt-14">
-        <div className="mb-5 flex items-center gap-2.5">
+      <FadeIn delay={0.05} className="mt-10">
+        <div id="hobby-football" className="mb-5 flex items-center gap-2.5">
           <Trophy className="h-4 w-4 text-accent" aria-hidden="true" />
           <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             SUB_01 // PITCH TELEMETRY — FOOTBALL
@@ -190,7 +219,7 @@ export function AboutSection() {
 
       {/* Sub-Section 02 — Traveling */}
       <FadeIn delay={0.07} className="mt-14">
-        <div className="mb-5 flex items-center gap-2.5">
+        <div id="hobby-travel" className="mb-5 flex items-center gap-2.5">
           <Compass className="h-4 w-4 text-accent" aria-hidden="true" />
           <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             SUB_02 // GEOGRAPHIC WAYPOINTS — TRAVELING
@@ -257,7 +286,7 @@ export function AboutSection() {
 
       {/* Sub-Section 03 — Anime */}
       <FadeIn delay={0.09} className="mt-14">
-        <div className="mb-5 flex items-center gap-2.5">
+        <div id="hobby-anime" className="mb-5 flex items-center gap-2.5">
           <Film className="h-4 w-4 text-accent" aria-hidden="true" />
           <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             SUB_03 // VISUAL ARCHIVE — ANIME
@@ -298,7 +327,7 @@ export function AboutSection() {
 
       {/* Sub-Section 04 — Video Games */}
       <FadeIn delay={0.11} className="mt-14">
-        <div className="mb-5 flex items-center gap-2.5">
+        <div id="hobby-gaming" className="mb-5 flex items-center gap-2.5">
           <Gamepad2 className="h-4 w-4 text-rose-400" aria-hidden="true" />
           <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-rose-300">
             SUB_04 // VIDEO GAMES — FAVORITE VIDEO GAME

@@ -106,6 +106,8 @@ export interface SiteContent {
   about: {
     paragraphs: string[];
     spokenLanguages: string[];
+    hobbiesHeader: string;
+    hobbiesList: { label: string; href: string }[];
     facts: {
       label: string;
       value: string;
@@ -146,6 +148,7 @@ export interface SiteContent {
     degree: string;
     school: string;
     year: string;
+    logo: string;
     coursework: string[];
     certifications: CertificationItem[];
   };
@@ -197,6 +200,14 @@ export const siteContent: SiteContent = {
       "Right now I'm building RAG and data extraction pipelines in an AI/ML externship in partnership with Pfizer, and experimenting with Amazon Kiro and Amazon Bedrock for AI-assisted development. I speak English, Bengali, Hindi, Urdu, and basic Arabic.",
     ],
     spokenLanguages: ['English', 'Bengali', 'Hindi', 'Urdu', 'Basic Arabic'],
+    hobbiesHeader:
+      "Hobbies: If I'm not coding, building, or solving problems, you'll find me doing these...",
+    hobbiesList: [
+      { label: 'Football', href: '#hobby-football' },
+      { label: 'Traveling', href: '#hobby-travel' },
+      { label: 'Anime', href: '#hobby-anime' },
+      { label: 'Video Games', href: '#hobby-gaming' },
+    ],
     facts: [
       { label: 'Education', value: 'BSc Computer Science · UCalgary (2026)' },
       { label: 'Active Roles', value: 'AI/ML Extern (Pfizer) · SWE (Sattar Metal)' },
@@ -589,6 +600,7 @@ export const siteContent: SiteContent = {
     degree: 'BSc, Computer Science',
     school: 'University of Calgary',
     year: '2026',
+    logo: '/images/about/ucalgary-dinos-logo.png',
     coursework: [
       'Distributed Systems',
       'Web-Based Systems',
