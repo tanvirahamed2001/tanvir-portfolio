@@ -218,7 +218,13 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+    const gl = canvas.getContext('webgl', {
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance',
+    });
     if (!gl) {
       setWebglFailed(true);
       return;
@@ -242,8 +248,11 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     let curZoom = getBaseZoom();
     let targetZoom = curZoom;
     let isDragging = false;
+    let activePointerType = '';
     let lastX = 0;
     let lastY = 0;
+    let lastResizeW = 0;
+    let lastResizeH = 0;
     let rafId = 0;
     let frames = 0;
     let lastFpsTime = performance.now();
@@ -324,10 +333,21 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
 
     function resize() {
       if (!canvas || !gl) return;
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      if (cw <= 0 || ch <= 0) return;
+
+      // Ignore minor mobile URL-bar height shifts (<120px) so scrolling never stalls WebGL
+      if (lastResizeW === cw && Math.abs(ch - lastResizeH) < 120) {
+        return;
+      }
+
+      lastResizeW = cw;
+      lastResizeH = ch;
       const maxDpr = window.innerWidth < 1024 ? 1.0 : 1.25;
       const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-      canvas.width = canvas.clientWidth * dpr;
-      canvas.height = canvas.clientHeight * dpr;
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
       gl.viewport(0, 0, canvas.width, canvas.height);
       targetZoom = getBaseZoom();
       onScroll();
@@ -337,21 +357,30 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
     window.addEventListener('resize', resize);
 
     function onPointerDown(e: PointerEvent) {
-      if (!canvas || e.pointerType !== 'mouse') return;
+      if (!canvas) return;
       isDragging = true;
+      activePointerType = e.pointerType;
       lastX = e.clientX;
       lastY = e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+      if (e.pointerType === 'mouse') {
+        canvas.setPointerCapture(e.pointerId);
+      }
     }
 
     function onPointerMove(e: PointerEvent) {
       if (!isDragging) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
-      targetRotY += dx * 0.006;
-      targetRotX = Math.max(-1.2, Math.min(1.2, targetRotX + dy * 0.006));
       lastX = e.clientX;
       lastY = e.clientY;
+
+      if (activePointerType === 'mouse') {
+        targetRotY += dx * 0.006;
+        targetRotX = Math.max(-1.2, Math.min(1.2, targetRotX + dy * 0.006));
+      } else if (Math.abs(dx) > Math.abs(dy) * 1.3) {
+        // Horizontal touch swipe spins globe azimuth smoothly without fighting vertical scroll
+        targetRotY += dx * 0.005;
+      }
     }
 
     function onPointerUp() {
@@ -437,7 +466,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       {webglFailed ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 h-dvh-safe w-screen"
+          className="pointer-events-none fixed inset-0 z-0 h-lvh-safe w-screen"
           style={{
             background:
               'radial-gradient(circle at 72% 48%, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.08) 38%, #04060a 72%)',
@@ -447,26 +476,26 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
         <canvas
           ref={canvasRef}
           aria-label="Interactive 3D WebGL Globe"
-          style={{ touchAction: 'pan-x pan-y' }}
-          className="pointer-events-auto fixed inset-0 z-0 h-dvh-safe w-screen"
+          style={{ touchAction: 'pan-y pinch-zoom' }}
+          className="pointer-events-auto fixed inset-0 z-0 h-lvh-safe w-screen"
         />
       )}
 
       {/* Subtle fixed radial scrim so content stays readable over the live globe */}
       <div
-        className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(circle_at_50%_50%,rgba(4,6,10,0.38)_0%,rgba(4,6,10,0.62)_100%)]"
+        className="pointer-events-none fixed inset-0 z-[1] h-lvh-safe w-screen bg-[radial-gradient(circle_at_50%_50%,rgba(4,6,10,0.38)_0%,rgba(4,6,10,0.62)_100%)]"
         aria-hidden="true"
       />
 
       <div aria-hidden="true" className="h-4" />
 
-      <div className="pointer-events-none relative z-10 mx-auto my-auto w-[92vw] max-w-[1380px] px-4 sm:px-6 lg:px-8">
+      <div className="stage-container pointer-events-none relative z-10 mx-auto my-auto px-4 sm:px-6 lg:px-8">
         <div className="hero-content mx-auto flex max-w-3xl flex-col items-center text-center">
-          <h1 className="reveal-item delay-1 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4.25rem]">
+          <h1 className="reveal-item delay-1 font-display text-[2.15rem] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl md:text-6xl lg:text-[4.25rem]">
             {hero.name}
           </h1>
 
-          <p className="reveal-item delay-2 mt-3 font-mono text-sm font-medium uppercase tracking-[0.18em] text-accent sm:text-base">
+          <p className="reveal-item delay-2 mt-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-accent sm:text-sm sm:tracking-[0.18em] md:text-base">
             {hero.title}
           </p>
 
@@ -506,12 +535,12 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       </div>
 
       {/* Interactive 3D Globe HUD anchored inside the Hero footer so it never covers lower cards/footer */}
-      <div className="globe-hud pointer-events-none relative z-10 mx-auto mt-10 flex w-[92vw] max-w-[1380px] flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 lg:px-8">
+      <div className="globe-hud stage-container pointer-events-none relative z-10 mx-auto mt-10 flex flex-wrap items-center justify-center gap-2.5 px-4 sm:justify-between sm:px-6 lg:px-8">
         <div className="hidden rounded-md border border-white/[0.08] bg-[#04060a]/85 px-2.5 py-1 font-mono text-[10px] text-ink-secondary sm:block sm:text-[11px]">
           ORBIT: <span className="tabular-nums text-accent">{coords.lat}&deg;, {coords.lon}&deg;</span>
         </div>
 
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:ml-auto sm:justify-end">
           <div
             role="group"
             aria-label="Shader Render Mode"
@@ -525,7 +554,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
                   type="button"
                   onClick={() => selectMode(item.mode)}
                   aria-pressed={active}
-                  className={`rounded-[5px] px-2 py-1 font-mono text-[10px] transition sm:px-2.5 sm:py-1.5 sm:text-[11px] ${
+                  className={`min-h-9 rounded-[5px] px-2.5 py-1.5 font-mono text-[10px] transition sm:text-[11px] ${
                     active
                       ? 'bg-accent/[0.16] text-accent'
                       : 'text-ink-secondary hover:text-ink'

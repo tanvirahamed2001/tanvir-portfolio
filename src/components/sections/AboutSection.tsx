@@ -102,7 +102,7 @@ export function AboutSection() {
 
       {/* Hobbies Intro Header + Quick Jump List */}
       <FadeIn delay={0.04} className="mt-14">
-        <div className="rounded-xl border border-white/[0.08] bg-[rgba(12,16,24,0.72)] p-5 backdrop-blur-md sm:p-6">
+        <div className="rounded-xl border border-white/[0.08] bg-[rgba(9,13,21,0.9)] p-5 sm:p-6">
           <h3 className="font-display text-base font-semibold text-ink sm:text-lg">
             {about.hobbiesHeader}
           </h3>
@@ -111,7 +111,7 @@ export function AboutSection() {
               <li key={hobby.href}>
                 <a
                   href={hobby.href}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#04060a]/80 px-3 py-1 font-mono text-xs text-accent transition hover:border-accent hover:bg-accent/10"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-white/10 bg-[#04060a]/85 px-3.5 py-1.5 font-mono text-xs text-accent transition hover:border-accent hover:bg-accent/10"
                 >
                   <span className="text-ink-muted">0{idx + 1}.</span>
                   <span>{hobby.label}</span>
@@ -133,12 +133,12 @@ export function AboutSection() {
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {/* Real Madrid Club Card */}
-          <HolographicCard className="p-6">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <HolographicCard className="p-5 sm:p-6">
+            <div className="flex items-center gap-4 sm:gap-5">
               <MediaFrame
                 src={football.team.logo}
                 alt="Real Madrid CF club crest"
-                aspectClass="aspect-square sm:w-32 shrink-0"
+                aspectClass="aspect-square h-20 w-20 sm:h-28 sm:w-28 md:h-24 md:w-24 lg:h-32 lg:w-32 shrink-0"
                 fit="contain"
                 fallbackCode="CLUB_01"
                 fallbackLabel={football.team.name}
@@ -149,7 +149,7 @@ export function AboutSection() {
                   <Shield className="h-3 w-3" aria-hidden="true" />
                   <span>FAVORITE CLUB</span>
                 </div>
-                <h4 className="mt-2 font-display text-xl font-bold text-ink">
+                <h4 className="mt-2 font-display text-lg font-bold text-ink sm:text-xl">
                   {football.team.name}
                 </h4>
                 <p className="mt-1 font-mono text-xs text-ink-secondary">
@@ -158,7 +158,7 @@ export function AboutSection() {
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-white/[0.08] pt-4 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-white/[0.08] pt-4 sm:grid-cols-4 md:grid-cols-2 xl:grid-cols-4">
               {football.team.stats.map((stat) => (
                 <div
                   key={stat.label}
@@ -176,12 +176,12 @@ export function AboutSection() {
           </HolographicCard>
 
           {/* Cristiano Ronaldo Portrait Card */}
-          <HolographicCard className="p-6">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <HolographicCard className="p-5 sm:p-6">
+            <div className="flex items-center gap-4 sm:gap-5">
               <MediaFrame
                 src={football.player.portrait}
                 alt="Cristiano Ronaldo portrait"
-                aspectClass="aspect-square sm:w-32 shrink-0"
+                aspectClass="aspect-square h-20 w-20 sm:h-28 sm:w-28 md:h-24 md:w-24 lg:h-32 lg:w-32 shrink-0"
                 fit="cover"
                 fallbackCode="PLAYER_CR7"
                 fallbackLabel={football.player.name}
@@ -191,7 +191,7 @@ export function AboutSection() {
                 <span className="inline-flex rounded border border-emerald/25 bg-emerald/10 px-2 py-0.5 font-mono text-[10px] text-emerald">
                   FAVORITE PLAYER // CR7
                 </span>
-                <h4 className="mt-2 font-display text-xl font-bold text-ink">
+                <h4 className="mt-2 font-display text-lg font-bold text-ink sm:text-xl">
                   {football.player.name}
                 </h4>
                 <p className="mt-1 font-mono text-xs text-ink-secondary">
@@ -200,7 +200,7 @@ export function AboutSection() {
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-white/[0.08] pt-4 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-white/[0.08] pt-4 sm:grid-cols-4 md:grid-cols-2 xl:grid-cols-4">
               {football.player.stats.map((stat) => (
                 <div
                   key={stat.label}
@@ -295,9 +295,12 @@ export function AboutSection() {
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {anime.map((item) => (
-            <HolographicCard key={item.title} className="p-4">
+            <HolographicCard
+              key={item.title}
+              className="mx-auto w-full max-w-[380px] p-4 md:max-w-none"
+            >
               {item.title === 'Code Geass' ? (
                 <CodeGeassEffect />
               ) : item.title === 'Hunter x Hunter' ? (

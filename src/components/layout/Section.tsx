@@ -13,7 +13,7 @@ export function Section({ id, index, label, title, children }: SectionProps) {
   return (
     <section
       id={id}
-      className="relative z-10 mx-auto w-[92vw] max-w-[1380px] border-b border-white/[0.08] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+      className="stage-container relative z-10 mx-auto border-b border-white/[0.08] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
     >
       <FadeIn>
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -21,7 +21,7 @@ export function Section({ id, index, label, title, children }: SectionProps) {
             <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent">
               {index} // {label}
             </p>
-            <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-[2rem]">
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {title}
             </h2>
           </div>

@@ -182,7 +182,7 @@ export function ProjectDashboard({ project }: ProjectDashboardProps) {
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
           aria-controls={drawerId}
-          className="inline-flex min-h-8 shrink-0 items-center justify-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-2.5 py-1 font-mono text-[11px] font-medium text-accent transition hover:border-accent hover:bg-accent/20"
+          className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[11px] font-medium text-accent transition hover:border-accent hover:bg-accent/20 sm:min-h-9 sm:w-auto"
         >
           <span>{expanded ? 'Hide Telemetry' : 'Expand Telemetry'}</span>
           {expanded ? (

@@ -7,16 +7,16 @@ import { HolographicCard } from '../ui/HolographicCard';
 export function Experience() {
   return (
     <Section id="experience" index="03" label="Production Timeline" title="Engineering Experience">
-      <div className="relative ml-2 border-l border-white/10 pl-6 sm:ml-3 sm:pl-8">
+      <div className="relative ml-1.5 border-l border-white/10 pl-5 sm:ml-3 sm:pl-8">
         <div className="space-y-8">
           {siteContent.experience.map((item, idx) => (
             <FadeIn key={item.id} delay={idx * 0.05} className="relative">
               <span
-                className="absolute -left-[31px] top-6 h-3 w-3 rounded-full border-2 border-accent bg-canvas shadow-[0_0_10px_rgba(56,189,248,0.45)] sm:-left-[39px]"
+                className="absolute -left-[27px] top-6 h-3 w-3 rounded-full border-2 border-accent bg-canvas shadow-[0_0_10px_rgba(56,189,248,0.45)] sm:-left-[39px]"
                 aria-hidden="true"
               />
 
-              <HolographicCard className="p-6 sm:p-7">
+              <HolographicCard className="p-5 sm:p-7">
                 <article>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
@@ -46,7 +46,7 @@ export function Experience() {
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-7 items-center gap-1 rounded border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-accent transition hover:border-accent hover:bg-accent/20"
+                          className="inline-flex min-h-9 items-center gap-1 rounded border border-accent/30 bg-accent/10 px-3 py-0.5 font-mono text-[11px] font-medium text-accent transition hover:border-accent hover:bg-accent/20"
                         >
                           <span>{link.label}</span>
                           <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

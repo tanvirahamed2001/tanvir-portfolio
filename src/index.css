@@ -43,6 +43,11 @@
     background-color: var(--bg);
   }
 
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .min-h-dvh-safe {
     min-height: 100vh;
     min-height: 100dvh;
@@ -51,6 +56,43 @@
   .h-dvh-safe {
     height: 100vh;
     height: 100dvh;
+  }
+
+  .h-lvh-safe {
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  .spatial-stage {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .stage-container {
+    width: 100%;
+    max-width: 1380px;
+  }
+
+  .spatial-wing {
+    display: none;
+  }
+
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .spatial-stage {
+      width: 156vw;
+      max-width: none;
+      overflow-x: visible;
+    }
+
+    .stage-container {
+      width: 92vw;
+      max-width: 1380px;
+    }
+
+    .spatial-wing {
+      display: block;
+    }
   }
 
   [id] {

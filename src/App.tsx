@@ -131,6 +131,12 @@ export function App() {
             top: window.scrollY,
             behavior: 'instant' as ScrollBehavior,
           });
+        } else if (window.scrollX !== 0) {
+          window.scrollTo({
+            left: 0,
+            top: window.scrollY,
+            behavior: 'instant' as ScrollBehavior,
+          });
         }
       });
     }
@@ -209,11 +215,11 @@ export function App() {
       <div className={appReady ? 'app-ready' : ''}>
         <Navbar fps={fps} />
 
-        <div className="spatial-stage relative min-h-dvh-safe w-[164vw] sm:w-[160vw] lg:w-[156vw]">
+        <div className="spatial-stage relative min-h-dvh-safe">
           {/* Outer lateral wing orbit telemetry markers */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-3 z-[2] hidden select-none sm:left-6 sm:block"
+            className="spatial-wing pointer-events-none absolute inset-y-0 left-3 z-[2] select-none sm:left-6"
           >
             <div className="sticky top-24 font-mono text-[10px] tracking-[0.16em] text-accent/55">
               WEST SECTOR // -77&deg; ORBIT
@@ -222,7 +228,7 @@ export function App() {
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-3 z-[2] hidden select-none sm:right-6 sm:block"
+            className="spatial-wing pointer-events-none absolute inset-y-0 right-3 z-[2] select-none sm:right-6"
           >
             <div className="sticky top-24 font-mono text-[10px] tracking-[0.16em] text-accent/55">
               EAST SECTOR // +77&deg; ORBIT

@@ -8,22 +8,22 @@ import { ProjectDashboard } from '../ui/ProjectDashboard';
 function SystemCard({ project, delay }: { project: ProjectItem; delay: number }) {
   return (
     <FadeIn delay={delay}>
-      <HolographicCard threeD className="p-7 sm:p-9 lg:p-11">
-        <article className="flex flex-col gap-6 [transform-style:preserve-3d]">
+      <HolographicCard threeD className="p-4 sm:p-7 md:p-9 lg:p-11">
+        <article className="flex flex-col gap-5 [transform-style:preserve-3d] sm:gap-6">
           {/* Layer 1: System code, date/context & KPI badge */}
-          <div className="depth-layer-1 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3 font-mono text-xs sm:text-sm">
+          <div className="depth-layer-1 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:gap-3 sm:text-sm">
               <span className="font-semibold tracking-wider text-accent">{project.code}</span>
               <span className="text-ink-muted">//</span>
               <span className="text-ink-secondary">{project.meta}</span>
             </div>
-            <span className="rounded-md border border-emerald/35 bg-emerald/10 px-3 py-1 font-mono text-xs font-medium text-emerald shadow-[0_0_20px_rgba(52,211,153,0.12)]">
+            <span className="rounded-md border border-emerald/35 bg-emerald/10 px-2.5 py-1 font-mono text-[11px] font-medium text-emerald shadow-[0_0_20px_rgba(52,211,153,0.12)] sm:px-3 sm:text-xs">
               {project.metric}
             </span>
           </div>
 
           {/* Layer 2: Enlarged high-opacity 3D architectural briefing box */}
-          <div className="depth-layer-2 relative rounded-2xl border border-white/[0.13] bg-[#050811]/[0.96] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_20px_40px_-15px_rgba(0,0,0,0.85)] sm:p-8">
+          <div className="depth-layer-2 relative rounded-2xl border border-white/[0.13] bg-[#050811]/[0.96] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_20px_40px_-15px_rgba(0,0,0,0.85)] sm:p-6 md:p-8">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute left-3 top-3 h-2.5 w-2.5 border-l border-t border-accent/55"
@@ -33,15 +33,15 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
               className="pointer-events-none absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-emerald/55"
             />
 
-            <h3 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-[2.1rem]">
+            <h3 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl md:text-3xl lg:text-[2.1rem]">
               {project.title}
             </h3>
 
-            <p className="mt-3 text-base font-medium leading-relaxed text-accent/95 sm:text-lg">
+            <p className="mt-2.5 text-sm font-medium leading-relaxed text-accent/95 sm:mt-3 sm:text-base md:text-lg">
               {project.hook}
             </p>
 
-            <ul className="mt-5 space-y-2.5 border-t border-white/[0.08] pt-5 text-sm leading-relaxed text-slate-200 sm:text-[15.5px]">
+            <ul className="mt-4 space-y-2.5 border-t border-white/[0.08] pt-4 text-sm leading-relaxed text-slate-200 sm:mt-5 sm:pt-5 sm:text-[15.5px]">
               {project.bullets.map((bullet, idx) => (
                 <li key={idx} className="flex gap-3">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
@@ -55,19 +55,19 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
           <div className="depth-layer-3 space-y-5">
             <ProjectDashboard project={project} />
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-5">
-              <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-4 border-t border-white/[0.08] pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {project.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-md border border-white/[0.1] bg-[#0a0f1a]/90 px-3 py-1 font-mono text-xs text-slate-200"
+                    className="rounded-md border border-white/[0.1] bg-[#0a0f1a]/90 px-2.5 py-1 font-mono text-[11px] text-slate-200 sm:px-3 sm:text-xs"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto sm:gap-3">
                 {project.links.map((link) => {
                   const isLive = link.label === 'Live';
                   return (
@@ -76,7 +76,7 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-xs transition sm:text-sm ${
+                      className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-xs transition sm:min-h-10 sm:flex-initial sm:text-sm ${
                         isLive
                           ? 'bg-accent font-semibold text-accent-ink shadow-[0_0_20px_rgba(56,189,248,0.25)] hover:brightness-110'
                           : 'border border-white/15 bg-[#04060a]/85 text-ink hover:border-accent/60 hover:text-accent'

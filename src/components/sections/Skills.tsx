@@ -11,7 +11,7 @@ export function Skills() {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {siteContent.skills.map((group, idx) => (
           <FadeIn key={group.category} delay={idx * 0.04}>
-            <div className="h-full rounded-xl border border-white/[0.08] bg-white/[0.015] p-6 backdrop-blur-sm transition hover:border-accent/35">
+            <div className="h-full rounded-xl border border-white/[0.08] bg-[rgba(9,13,21,0.9)] p-5 transition hover:border-accent/35 sm:p-6">
               <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent">
                 {group.category}
               </h3>
