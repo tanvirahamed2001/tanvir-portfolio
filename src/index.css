@@ -99,20 +99,20 @@
 
 .hero-scrim {
   background: radial-gradient(
-    circle at 22% 50%,
-    rgba(4, 6, 10, 0.9) 0%,
-    rgba(4, 6, 10, 0.48) 46%,
-    transparent 76%
+    circle at 50% 48%,
+    rgba(4, 6, 10, 0.78) 0%,
+    rgba(4, 6, 10, 0.42) 42%,
+    transparent 74%
   );
 }
 
 @media (max-width: 900px) {
   .hero-scrim {
-    background: linear-gradient(
-      to top,
-      rgba(4, 6, 10, 0.96) 24%,
-      rgba(4, 6, 10, 0.62) 68%,
-      rgba(4, 6, 10, 0.45) 100%
+    background: radial-gradient(
+      circle at 50% 46%,
+      rgba(4, 6, 10, 0.84) 0%,
+      rgba(4, 6, 10, 0.52) 55%,
+      rgba(4, 6, 10, 0.75) 100%
     );
   }
 }

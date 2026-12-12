@@ -1,20 +1,17 @@
-import { useState } from 'react';
 import { ArrowUpRight, Code2, ExternalLink } from 'lucide-react';
 import { siteContent, type ProjectItem } from '../../data/content';
 import { FadeIn } from '../layout/Motion';
 import { Section } from '../layout/Section';
 import { HolographicCard } from '../ui/HolographicCard';
+import { ProjectDashboard } from '../ui/ProjectDashboard';
 
 function SystemCard({ project, delay }: { project: ProjectItem; delay: number }) {
-  const [specOpen, setSpecOpen] = useState(false);
-  const drawerId = `spec-${project.id}`;
-
   return (
     <FadeIn delay={delay} className="h-full">
       <HolographicCard className="h-full p-6 sm:p-7">
         <article className="flex h-full flex-col justify-between">
           <div>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-ink-secondary">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-ink-secondary">
               <span>{project.code}</span>
               <span className="rounded border border-emerald/25 bg-emerald/[0.08] px-2 py-0.5 text-[11px] text-emerald">
                 {project.metric}
@@ -27,30 +24,14 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
               {project.title}
             </h3>
 
-            <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary sm:text-[0.95rem]">
+            <p className="mt-2 text-sm leading-relaxed text-ink-secondary sm:text-[0.95rem]">
               {project.hook}
             </p>
 
-            {specOpen && (
-              <div
-                id={drawerId}
-                className="mt-4 rounded-lg border border-white/[0.08] bg-[#04060a]/75 p-3.5 font-mono text-xs leading-relaxed text-slate-300"
-              >
-                <ul className="space-y-2">
-                  {project.bullets.map((bullet, idx) => (
-                    <li key={idx} className="flex gap-2">
-                      <span className="text-accent" aria-hidden="true">
-                        &bull;
-                      </span>
-                      <span>{bullet}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <ProjectDashboard project={project} />
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
             <div className="flex flex-wrap gap-1.5">
               {project.tags.map((tag) => (
                 <span
@@ -73,7 +54,7 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
                     rel="noopener noreferrer"
                     className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-mono text-xs transition ${
                       isLive
-                        ? 'bg-accent text-accent-ink font-semibold hover:brightness-110'
+                        ? 'bg-accent font-semibold text-accent-ink hover:brightness-110'
                         : 'border border-white/10 bg-[#04060a]/70 text-ink hover:border-accent/50 hover:text-accent'
                     }`}
                   >
@@ -86,16 +67,6 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
                   </a>
                 );
               })}
-
-              <button
-                type="button"
-                onClick={() => setSpecOpen((prev) => !prev)}
-                aria-expanded={specOpen}
-                aria-controls={drawerId}
-                className="font-mono text-xs text-accent transition hover:underline"
-              >
-                {specOpen ? '− Hide Spec' : '+ Architecture'}
-              </button>
             </div>
           </div>
         </article>

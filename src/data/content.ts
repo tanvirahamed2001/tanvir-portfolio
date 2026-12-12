@@ -26,6 +26,20 @@ export interface ProjectLink {
   url: string;
 }
 
+export interface ProjectKpi {
+  label: string;
+  value: string;
+}
+
+export interface ProjectDashboardConfig {
+  protocol: string;
+  utilization: number;
+  utilizationLabel: string;
+  kpis: ProjectKpi[];
+  sparkline: number[];
+  pipelineNodes: string[];
+}
+
 export interface ProjectItem {
   id: string;
   code: string;
@@ -37,6 +51,7 @@ export interface ProjectItem {
   tags: string[];
   featured: boolean;
   links: ProjectLink[];
+  dashboard: ProjectDashboardConfig;
 }
 
 export interface SkillGroup {
@@ -50,6 +65,22 @@ export interface CertificationItem {
   credentialUrl?: string;
 }
 
+export interface TravelDestination {
+  country: string;
+  landmark: string;
+  coordinates: string;
+  status: 'VISITED' | 'NEXT_DESTINATION';
+  image: string;
+}
+
+export interface AnimeEntry {
+  title: string;
+  studio: string;
+  year: string;
+  tag: string;
+  image: string;
+}
+
 export interface SiteContent {
   meta: {
     title: string;
@@ -61,10 +92,9 @@ export interface SiteContent {
     items: NavItem[];
   };
   hero: {
-    badge: string;
     name: string;
     title: string;
-    headline: string;
+    degree: string;
     location: string;
     primaryCta: {
       label: string;
@@ -80,6 +110,29 @@ export interface SiteContent {
       label: string;
       value: string;
     }[];
+    football: {
+      team: {
+        name: string;
+        tagline: string;
+        logo: string;
+        stats: { label: string; value: string }[];
+      };
+      player: {
+        name: string;
+        role: string;
+        portrait: string;
+        stats: { label: string; value: string }[];
+      };
+    };
+    travel: TravelDestination[];
+    anime: AnimeEntry[];
+    gaming: {
+      game: string;
+      hero: string;
+      arcana: string;
+      signature: string;
+      image: string;
+    };
   };
   experience: ExperienceItem[];
   projects: ProjectItem[];
@@ -126,10 +179,9 @@ export const siteContent: SiteContent = {
     ],
   },
   hero: {
-    badge: 'LIVE WEBGL SHADER // DRAG TO ORBIT',
     name: 'Tanvir Ahamed Himel',
     title: 'Software Engineer · AI/ML & Data',
-    headline: 'Systems that turn messy data into software people trust.',
+    degree: 'Bachelor of Computer Science, University of Calgary (2026)',
     location: 'Calgary, AB · Open to relocation',
     primaryCta: {
       label: 'Inspect Systems ↓',
@@ -150,6 +202,90 @@ export const siteContent: SiteContent = {
       { label: 'Base', value: 'Calgary, AB · Open to relocation' },
       { label: 'Instruction', value: '4+ years tutoring (Mathnasium / IELTS)' },
     ],
+    football: {
+      team: {
+        name: 'Real Madrid CF',
+        tagline: '¡Hala Madrid y nada más!',
+        logo: '/images/about/real-madrid-logo.png',
+        stats: [
+          { label: 'Founded', value: '1902' },
+          { label: 'Stadium', value: 'Santiago Bernabéu' },
+          { label: 'UCL Titles', value: '15' },
+          { label: 'League', value: 'La Liga' },
+        ],
+      },
+      player: {
+        name: 'Cristiano Ronaldo',
+        role: 'All-Time Favorite Player · CR7',
+        portrait: '/images/about/cristiano-ronaldo.jpg',
+        stats: [
+          { label: 'UCL Titles', value: '5' },
+          { label: "Ballon d'Or", value: '5' },
+          { label: 'Career Goals', value: '900+' },
+          { label: 'Real Madrid', value: '450 Goals' },
+        ],
+      },
+    },
+    travel: [
+      {
+        country: 'India',
+        landmark: 'Agra · Delhi · Heritage Circuit',
+        coordinates: '28.6139° N, 77.2090° E',
+        status: 'VISITED',
+        image: '/images/about/india.jpg',
+      },
+      {
+        country: 'United States',
+        landmark: 'New York · Coast to Coast',
+        coordinates: '40.7128° N, 74.0060° W',
+        status: 'VISITED',
+        image: '/images/about/usa.jpg',
+      },
+      {
+        country: 'Canada',
+        landmark: 'Calgary · Banff · Rockies',
+        coordinates: '51.0447° N, 114.0719° W',
+        status: 'VISITED',
+        image: '/images/about/canada.jpg',
+      },
+      {
+        country: 'Morocco',
+        landmark: 'Chefchaouen · Marrakech',
+        coordinates: '31.6295° N, 7.9811° W',
+        status: 'NEXT_DESTINATION',
+        image: '/images/about/morocco.jpg',
+      },
+    ],
+    anime: [
+      {
+        title: 'Code Geass',
+        studio: 'Sunrise',
+        year: '2006',
+        tag: 'MECHA // STRATEGY',
+        image: '/images/about/code-geass.jpg',
+      },
+      {
+        title: 'Hunter x Hunter',
+        studio: 'Madhouse',
+        year: '2011',
+        tag: 'ADVENTURE // SHONEN',
+        image: '/images/about/hunter-x-hunter.jpg',
+      },
+      {
+        title: 'Jujutsu Kaisen',
+        studio: 'MAPPA',
+        year: '2020',
+        tag: 'ACTION // SUPERNATURAL',
+        image: '/images/about/jujutsu-kaisen.jpg',
+      },
+    ],
+    gaming: {
+      game: 'Dota 2',
+      hero: 'Terrorblade',
+      arcana: 'Fractal Horns of Inner Abysm',
+      signature: 'METAMORPHOSIS // SUNDER',
+      image: '/images/about/terrorblade-arcana.jpg',
+    },
   },
   experience: [
     {
@@ -221,6 +357,24 @@ export const siteContent: SiteContent = {
       tags: ['Python', 'PySpark', 'Databricks', 'Delta Lake', 'MLflow', 'SQL', 'Genie AI'],
       featured: true,
       links: [{ label: 'Code', url: 'https://github.com/tanvirahamed2001/FlareWatch' }],
+      dashboard: {
+        protocol: 'SPARK_LAKEHOUSE',
+        utilization: 92,
+        utilizationLabel: 'CLUSTER THROUGHPUT',
+        kpis: [
+          { label: 'Rows', value: '27M+' },
+          { label: 'Operators', value: '600+' },
+          { label: 'RF Acc', value: '86%' },
+          { label: 'Datasets', value: '8' },
+        ],
+        sparkline: [42, 48, 54, 51, 63, 72, 69, 78, 84, 81, 88, 91, 89, 94],
+        pipelineNodes: [
+          'Petrinex 27M Rows',
+          'PySpark + Delta',
+          'MLflow RF (86%)',
+          'Genie AI SQL',
+        ],
+      },
     },
     {
       id: 'holdemnet',
@@ -237,6 +391,24 @@ export const siteContent: SiteContent = {
       tags: ['Java', 'TCP Sockets', 'Concurrency', 'Replication', 'Leader Election'],
       featured: true,
       links: [{ label: 'Code', url: 'https://github.com/tanvirahamed2001/Poker-Game' }],
+      dashboard: {
+        protocol: 'TCP_REPL_CLUSTER',
+        utilization: 88,
+        utilizationLabel: 'FAILOVER READINESS',
+        kpis: [
+          { label: 'Election', value: 'Bully' },
+          { label: 'Ordering', value: 'Lamport' },
+          { label: 'State Loss', value: '0%' },
+          { label: 'Transport', value: 'TCP/IP' },
+        ],
+        sparkline: [78, 82, 80, 85, 84, 62, 87, 89, 88, 91, 90, 92, 93, 92],
+        pipelineNodes: [
+          'Java TCP Clients',
+          'Primary Table Node',
+          'Lamport Replicator',
+          'Bully Failover',
+        ],
+      },
     },
     {
       id: 'varkly',
@@ -255,6 +427,24 @@ export const siteContent: SiteContent = {
         { label: 'Live', url: 'https://varkly.app/' },
         { label: 'Code', url: 'https://github.com/tanvirahamed2001/ZooTech-Hackathon-2026' },
       ],
+      dashboard: {
+        protocol: 'EDGE_VOICE_AI',
+        utilization: 79,
+        utilizationLabel: 'EDGE PIPELINE',
+        kpis: [
+          { label: 'Quiz', value: '13-Q' },
+          { label: 'State', value: '/r/:hash' },
+          { label: 'Voice', value: 'Whisper' },
+          { label: 'LLM', value: 'OpenRouter' },
+        ],
+        sparkline: [55, 60, 58, 66, 71, 68, 74, 77, 73, 79, 82, 80, 84, 83],
+        pipelineNodes: [
+          'Voice / Quiz UI',
+          'Whisper STT API',
+          'Session + Base64',
+          'OpenRouter Prompts',
+        ],
+      },
     },
     {
       id: 'uav-sensor-monitor',
@@ -272,6 +462,24 @@ export const siteContent: SiteContent = {
       links: [
         { label: 'Code', url: 'https://github.com/tanvirahamed2001/UAV-Sensor-Monitor' },
       ],
+      dashboard: {
+        protocol: 'CPP_RT_PIPELINE',
+        utilization: 94,
+        utilizationLabel: 'QUEUE HEALTH',
+        kpis: [
+          { label: 'Threads', value: 'Prod/Cons' },
+          { label: 'Sync', value: 'std::mutex' },
+          { label: 'Faults', value: '4 Modes' },
+          { label: 'Audit', value: 'CSV Log' },
+        ],
+        sparkline: [88, 90, 91, 89, 93, 94, 92, 95, 93, 94, 96, 95, 94, 95],
+        pipelineNodes: [
+          'Sensor Ingestion',
+          'Mutex Queue',
+          'Fault Evaluator',
+          'Failsafe + CSV',
+        ],
+      },
     },
     {
       id: 'swifttrek',
@@ -287,6 +495,24 @@ export const siteContent: SiteContent = {
       tags: ['React', 'JavaScript', 'Firebase Auth', 'Firestore', 'Docker', 'Nginx'],
       featured: false,
       links: [{ label: 'Code', url: 'https://github.com/dylandizon/swifttrek' }],
+      dashboard: {
+        protocol: 'DOCKER_NGINX_WEB',
+        utilization: 84,
+        utilizationLabel: 'ROUTE COVERAGE',
+        kpis: [
+          { label: 'UI', value: '16 Comps' },
+          { label: 'Routes', value: '12 Paths' },
+          { label: 'Roles', value: '3 Tiers' },
+          { label: 'Infra', value: 'Docker' },
+        ],
+        sparkline: [60, 65, 67, 72, 70, 75, 79, 77, 81, 83, 82, 85, 84, 86],
+        pipelineNodes: [
+          'React 12-Route SPA',
+          'Nginx Container',
+          'Firebase Auth',
+          'Firestore DB',
+        ],
+      },
     },
     {
       id: 'cinemagic',
@@ -304,6 +530,24 @@ export const siteContent: SiteContent = {
         { label: 'Live', url: 'https://cinemagic-rust.vercel.app/' },
         { label: 'Code', url: 'https://github.com/tanvirahamed2001/CineMagic' },
       ],
+      dashboard: {
+        protocol: 'REACT_TX_ENGINE',
+        utilization: 86,
+        utilizationLabel: 'CHECKOUT FLOW',
+        kpis: [
+          { label: 'UX', value: 'Figma Lead' },
+          { label: 'State', value: 'Hooks' },
+          { label: 'Seatmap', value: 'Interactive' },
+          { label: 'Promo', value: 'Live Total' },
+        ],
+        sparkline: [64, 68, 72, 74, 71, 78, 81, 83, 80, 84, 86, 85, 87, 88],
+        pipelineNodes: [
+          'Showtime Browser',
+          'Live Seat Map',
+          'Subtotal + Promo',
+          'Order History',
+        ],
+      },
     },
   ],
   moreOnGithub: {
@@ -362,8 +606,7 @@ export const siteContent: SiteContent = {
   },
   contact: {
     heading: "Let's build something.",
-    subcopy:
-      'Open to new-grad software engineering, AI/ML, and data roles.',
+    subcopy: 'Open to new-grad software engineering, AI/ML, and data roles.',
     locationBanner: 'CALGARY, AB // OPEN TO RELOCATION & REMOTE',
     email: 'ahmtanvir02@gmail.com',
     linkedinUrl: 'https://linkedin.com/in/tanvir-ahamed-himel',

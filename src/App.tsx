@@ -6,7 +6,7 @@ import { Projects } from './components/sections/Projects';
 import { Experience } from './components/sections/Experience';
 import { Skills } from './components/sections/Skills';
 import { CodingStats } from './components/sections/CodingStats';
-import { About } from './components/sections/About';
+import { AboutSection } from './components/sections/AboutSection';
 import { ContactFooter } from './components/sections/ContactFooter';
 import { StarfieldBackground } from './components/ui/StarfieldBackground';
 import { useCursorDynamics } from './hooks/useCursorDynamics';
@@ -46,7 +46,7 @@ export function App() {
           <Experience />
           <Skills />
           <CodingStats />
-          <About />
+          <AboutSection />
         </main>
 
         <ContactFooter />

@@ -66,8 +66,6 @@ const FRAGMENT_SHADER = `
 
   void main() {
     vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
-    vec2 offset = u_res.x > 880.0 ? vec2(0.36, -0.02) : vec2(0.0, 0.08);
-    uv -= offset;
 
     // Dynamic 3D camera shift with cursor sensitivity
     vec3 ro = vec3(u_parallax.x * 0.24, -u_parallax.y * 0.24, 3.55);
@@ -395,35 +393,25 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       <div className="hero-scrim pointer-events-none absolute inset-0 z-[2]" aria-hidden="true" />
 
       <div className="relative z-[3] mx-auto w-full max-w-[1180px] px-6 pointer-events-none">
-        <div className="hero-content max-w-[610px]">
-          <div className="reveal-item delay-1">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-accent/25 bg-accent/[0.08] px-3 py-1 font-mono text-xs text-accent">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-              <span>{hero.badge}</span>
-            </div>
-
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary sm:text-[13px]">
-              {hero.name} · <span className="text-accent">{hero.title}</span>
-            </p>
-          </div>
-
-          <h1 className="reveal-item delay-2 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.75rem]">
-            {hero.headline}
+        <div className="hero-content mx-auto flex max-w-3xl flex-col items-center text-center">
+          <h1 className="reveal-item delay-1 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4.25rem]">
+            {hero.name}
           </h1>
 
-          <div className="reveal-item delay-3">
-            <p className="mt-5 max-w-[540px] text-base leading-relaxed text-ink-secondary sm:text-[1.08rem]">
-              I build reliable software across{' '}
-              <strong className="font-medium text-ink">SAP-integrated enterprise APIs</strong>,{' '}
-              <strong className="font-medium text-ink">OCR &amp; cited RAG pipelines</strong>, and{' '}
-              <strong className="font-medium text-ink">Spark analytics on 27M+ rows</strong> — BSc
-              Computer Science, University of Calgary (2026).
-            </p>
+          <p className="reveal-item delay-2 mt-3 font-mono text-sm font-medium uppercase tracking-[0.18em] text-accent sm:text-base">
+            {hero.title}
+          </p>
 
-            <p className="mt-3 font-mono text-xs text-ink-muted">{hero.location}</p>
+          <div className="reveal-item delay-3 mt-5 space-y-1.5">
+            <p className="text-base font-medium text-ink/90 sm:text-lg">
+              {hero.degree}
+            </p>
+            <p className="font-mono text-xs text-ink-secondary sm:text-sm">
+              {hero.location}
+            </p>
           </div>
 
-          <div className="reveal-item delay-4 pointer-events-auto mt-8 flex flex-wrap items-center gap-3">
+          <div className="reveal-item delay-4 pointer-events-auto mt-8 flex flex-wrap items-center justify-center gap-3">
             <StarButton href={hero.primaryCta.href}>{hero.primaryCta.label}</StarButton>
 
             <a
