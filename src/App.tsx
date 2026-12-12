@@ -92,16 +92,6 @@ export function App() {
     [],
   );
 
-  const handlePan = useCallback(
-    (dir: 'left' | 'center' | 'right') => {
-      const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const ratio = dir === 'left' ? 0 : dir === 'right' ? 1 : 0.5;
-      panRatioRef.current = ratio;
-      animateScrollTo(Math.round(maxX * ratio), window.scrollY, 680);
-    },
-    [animateScrollTo],
-  );
-
   useLayoutEffect(() => {
     function centerHorizontally() {
       const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
@@ -243,7 +233,6 @@ export function App() {
             <GlobeHero
               onFpsUpdate={handleFpsUpdate}
               cursorParallaxRef={normalizedRef}
-              onPan={handlePan}
             />
             <ContactFooter />
             <Projects />

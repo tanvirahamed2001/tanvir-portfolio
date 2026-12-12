@@ -7,7 +7,6 @@ import { StarButton } from '../ui/StarButton';
 interface GlobeHeroProps {
   onFpsUpdate: (fps: number) => void;
   cursorParallaxRef?: RefObject<{ x: number; y: number }>;
-  onPan?: (dir: 'left' | 'center' | 'right') => void;
 }
 
 const VERTEX_SHADER = `
@@ -197,7 +196,7 @@ const SHADER_MODES = [
   { mode: 2, label: 'THERMAL' },
 ] as const;
 
-export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroProps) {
+export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const modeRef = useRef(0);
   const parallaxRef = useRef(cursorParallaxRef);
@@ -513,42 +512,6 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
         </div>
 
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          {onPan && (
-            <div
-              role="group"
-              aria-label="Lateral Orbit Pan"
-              className="pointer-events-auto flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#04060a]/90 p-1"
-            >
-              <button
-                type="button"
-                onClick={() => onPan('left')}
-                aria-label="Pan left orbit wing"
-                title="Pan left orbit"
-                className="rounded-[5px] px-2 py-1 font-mono text-[11px] text-ink-secondary transition hover:bg-white/[0.06] hover:text-accent"
-              >
-                &larr;
-              </button>
-              <button
-                type="button"
-                onClick={() => onPan('center')}
-                aria-label="Center page view"
-                title="Center view"
-                className="rounded-[5px] px-2 py-1 font-mono text-[11px] text-ink-secondary transition hover:bg-white/[0.06] hover:text-accent"
-              >
-                &#9678;
-              </button>
-              <button
-                type="button"
-                onClick={() => onPan('right')}
-                aria-label="Pan right orbit wing"
-                title="Pan right orbit"
-                className="rounded-[5px] px-2 py-1 font-mono text-[11px] text-ink-secondary transition hover:bg-white/[0.06] hover:text-accent"
-              >
-                &rarr;
-              </button>
-            </div>
-          )}
-
           <div
             role="group"
             aria-label="Shader Render Mode"

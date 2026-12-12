@@ -189,7 +189,7 @@ export const siteContent: SiteContent = {
     degree: 'Bachelor of Computer Science, University of Calgary (2026)',
     location: 'Calgary, AB · Open to relocation',
     primaryCta: {
-      label: 'View Projects ↓',
+      label: 'View Projects',
       href: '#projects',
     },
     githubUrl: 'https://github.com/tanvirahamed2001',
