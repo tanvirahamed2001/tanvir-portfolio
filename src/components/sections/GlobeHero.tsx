@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Download, Github, Linkedin } from 'lucide-react';
+import { Github, Linkedin } from 'lucide-react';
 import { siteContent } from '../../data/content';
 import { StarButton } from '../ui/StarButton';
 
@@ -420,17 +420,6 @@ export function GlobeHero({ onFpsUpdate, onReady }: GlobeHeroProps) {
 
           <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3">
             <StarButton href={hero.primaryCta.href}>{hero.primaryCta.label}</StarButton>
-
-            <a
-              href={hero.resumeCta.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/10 bg-[rgba(12,16,24,0.75)] px-4 py-2.5 font-mono text-xs font-medium text-ink backdrop-blur-md transition hover:border-accent hover:text-accent sm:text-[13px]"
-            >
-              <Download className="h-4 w-4 text-accent" aria-hidden="true" />
-              <span>{hero.resumeCta.label}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
 
             <a
               href={hero.githubUrl}

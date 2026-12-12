@@ -59,10 +59,6 @@ export interface SiteContent {
     brand: string;
     brandShort: string;
     items: NavItem[];
-    resume: {
-      label: string;
-      href: string;
-    };
   };
   hero: {
     badge: string;
@@ -71,10 +67,6 @@ export interface SiteContent {
     headline: string;
     location: string;
     primaryCta: {
-      label: string;
-      href: string;
-    };
-    resumeCta: {
       label: string;
       href: string;
     };
@@ -132,11 +124,6 @@ export const siteContent: SiteContent = {
       { label: '05.ABOUT', href: '#about', id: 'about' },
       { label: '06.UPLINK', href: '#contact', id: 'contact' },
     ],
-    // TODO: add resume.pdf to /public/resume.pdf
-    resume: {
-      label: 'RESUME',
-      href: '/resume.pdf',
-    },
   },
   hero: {
     badge: 'LIVE WEBGL SHADER // DRAG TO ORBIT',
@@ -147,11 +134,6 @@ export const siteContent: SiteContent = {
     primaryCta: {
       label: 'Inspect Systems ↓',
       href: '#systems',
-    },
-    // TODO: add resume.pdf to /public/resume.pdf
-    resumeCta: {
-      label: 'Download Resume',
-      href: '/resume.pdf',
     },
     githubUrl: 'https://github.com/tanvirahamed2001',
     linkedinUrl: 'https://linkedin.com/in/tanvir-ahamed-himel',

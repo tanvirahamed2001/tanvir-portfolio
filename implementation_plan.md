@@ -19,7 +19,6 @@ tanvir-portfolio/
 │   ├── data/coding-stats.json         # Live 52-week heatmap & repo language stats
 │   ├── favicon.svg                    # "TH" monogram favicon (#04060a / #38bdf8)
 │   └── og-image.png                   # 1200×630 Open Graph card
-│   # TODO: drop resume.pdf into public/resume.pdf
 ├── scripts/
 │   └── fetch-github-stats.mjs         # GitHub GraphQL contribution & language fetcher
 ├── src/
@@ -42,7 +41,7 @@ tanvir-portfolio/
 │   │       ├── Skills.tsx             # 3×2 engineering stack grid with interactive chips
 │   │       ├── CodingStats.tsx        # Live GitHub 52-week heatmap, streaks & language breakdown
 │   │       ├── About.tsx              # Operator bio, spoken languages & UCalgary BSc CS card
-│   │       └── ContactFooter.tsx      # One-click email copy, socials, Resume & HUD footer
+│   │       └── ContactFooter.tsx      # One-click email copy, socials & HUD footer
 │   ├── App.tsx
 │   ├── index.css                      # HUD palette tokens, animations, focus-visible & reduced-motion
 │   └── main.tsx

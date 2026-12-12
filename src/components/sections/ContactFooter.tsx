@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { ArrowUpRight, Check, Copy, FileText, Github, Linkedin, Mail } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from 'lucide-react';
 import { siteContent } from '../../data/content';
 import { FadeIn } from '../layout/Motion';
 
 export function ContactFooter() {
-  const { contact, nav } = siteContent;
+  const { contact } = siteContent;
   const [copied, setCopied] = useState(false);
 
   async function handleCopyEmail() {
@@ -87,17 +87,6 @@ export function ContactFooter() {
             >
               <Github className="h-4 w-4" aria-hidden="true" />
               <span>GitHub</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-
-            <a
-              href={nav.resume.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-accent/35 bg-accent/10 px-3.5 py-2 font-mono text-xs font-semibold text-accent transition hover:border-accent hover:bg-accent/20"
-            >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              <span>Resume</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>

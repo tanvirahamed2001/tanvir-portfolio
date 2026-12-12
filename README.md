@@ -38,7 +38,6 @@ All copy, links, experience entries, projects, skills, and education details liv
 
 ## Pending TODOs
 
-- **Resume PDF:** Place your resume file at `public/resume.pdf` so the Navbar, Hero, and Footer resume links resolve to `/resume.pdf`.
 - **Certifications:** Add completed certifications with credential links to `siteContent.education.certifications` in `src/data/content.ts` (hidden while empty).
 
 ## Deploying to Vercel

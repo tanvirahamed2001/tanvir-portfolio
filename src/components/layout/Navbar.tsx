@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { siteContent } from '../../data/content';
 import { AudioToggle } from '../ui/AudioToggle';
 
@@ -92,16 +92,6 @@ export function Navbar({ fps }: NavbarProps) {
             <span className="tabular-nums text-ink">{fps} FPS</span>
             <span>GLSL ES 1.0</span>
           </div>
-
-          <a
-            href={siteContent.nav.resume.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-8 items-center gap-1 rounded-md border border-accent/35 bg-accent/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-accent transition hover:border-accent hover:bg-accent/20"
-          >
-            <span>{siteContent.nav.resume.label}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
 
           <button
             type="button"
