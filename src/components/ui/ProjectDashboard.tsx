@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Activity, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import type { ProjectItem } from '../../data/content';
 
@@ -150,34 +150,42 @@ export function ProjectDashboard({ project }: ProjectDashboardProps) {
         </button>
       </div>
 
-      {/* Expanded node-pipeline architecture diagram + live readout + STAR bullets */}
-      {expanded && (
-        <div
-          id={drawerId}
-          className="mt-3.5 space-y-3 border-t border-white/[0.08] pt-3.5"
-        >
-          <div>
-            <div className="mb-2 flex items-center justify-between font-mono text-[10px] text-ink-muted">
-              <span>PIPELINE ARCHITECTURE</span>
-              <span className="tabular-nums text-accent">
-                SEQ #{String(tickCount).padStart(3, '0')} // {liveSample}u
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {dashboard.pipelineNodes.map((node, idx) => (
-                <div key={node} className="flex items-center gap-1.5">
-                  <span className="rounded border border-accent/25 bg-[#0b0f17] px-2 py-1 font-mono text-[10px] text-ink">
-                    {node}
+      {/* Expanded node-pipeline architecture diagram + live readout */}
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            id={drawerId}
+            initial={shouldReduceMotion ? false : { height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="mt-3.5 space-y-3 border-t border-white/[0.08] pt-3.5">
+              <div>
+                <div className="mb-2 flex items-center justify-between font-mono text-[10px] text-ink-muted">
+                  <span>PIPELINE ARCHITECTURE</span>
+                  <span className="tabular-nums text-accent">
+                    SEQ #{String(tickCount).padStart(3, '0')} // {liveSample}u
                   </span>
-                  {idx < dashboard.pipelineNodes.length - 1 && (
-                    <ArrowRight className="h-3 w-3 shrink-0 text-accent/70" aria-hidden="true" />
-                  )}
                 </div>
-              ))}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {dashboard.pipelineNodes.map((node, idx) => (
+                    <div key={node} className="flex items-center gap-1.5">
+                      <span className="rounded border border-accent/25 bg-[#0b0f17] px-2 py-1 font-mono text-[10px] text-ink">
+                        {node}
+                      </span>
+                      {idx < dashboard.pipelineNodes.length - 1 && (
+                        <ArrowRight className="h-3 w-3 shrink-0 text-accent/70" aria-hidden="true" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -249,6 +249,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
     let frames = 0;
     let lastFpsTime = performance.now();
     let lastHudUpdate = 0;
+    let prevRenderNow = performance.now();
 
     function compile(type: number, src: string): WebGLShader | null {
       if (!gl) return null;
@@ -378,15 +379,22 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef, onPan }: GlobeHeroPr
     drawSingleFrame(performance.now());
 
     function render(now: number) {
+      const dt = Math.min(3, Math.max(0.25, (now - prevRenderNow) / 16.6667));
+      prevRenderNow = now;
+
       if (!document.hidden) {
         if (!isDragging && !shouldReduceMotion) {
-          targetRotY += 0.0018;
+          targetRotY += 0.0018 * dt;
         }
-        rotX += (targetRotX - rotX) * 0.08;
-        rotY += (targetRotY - rotY) * 0.08;
-        curOrbitAz += (targetOrbitAz - curOrbitAz) * 0.085;
-        curOrbitEl += (targetOrbitEl - curOrbitEl) * 0.085;
-        curZoom += (targetZoom - curZoom) * 0.1;
+        const rotLerp = 1 - Math.pow(1 - 0.06, dt);
+        const orbitLerp = 1 - Math.pow(1 - 0.055, dt);
+        const zoomLerp = 1 - Math.pow(1 - 0.08, dt);
+
+        rotX += (targetRotX - rotX) * rotLerp;
+        rotY += (targetRotY - rotY) * rotLerp;
+        curOrbitAz += (targetOrbitAz - curOrbitAz) * orbitLerp;
+        curOrbitEl += (targetOrbitEl - curOrbitEl) * orbitLerp;
+        curZoom += (targetZoom - curZoom) * zoomLerp;
 
         drawSingleFrame(now);
 

@@ -53,12 +53,6 @@
     height: 100dvh;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-
   [id] {
     scroll-margin-top: 5rem;
   }
@@ -246,25 +240,10 @@
    DYNAMIC SCREEN PARALLAX & CURSOR RETICLE
    ========================================================= */
 .hero-content {
-  transform: translate3d(
-    calc(var(--mx, 0) * var(--cursor-sens, 1) * -14px + var(--edge-drift-x, 0px)),
-    calc(var(--my, 0) * var(--cursor-sens, 1) * -10px + var(--edge-drift-y, 0px)),
-    0
-  );
-  will-change: transform;
-}
-
-.spatial-drift {
-  transform: translate3d(var(--edge-drift-x, 0px), var(--edge-drift-y, 0px), 0);
   will-change: transform;
 }
 
 .globe-hud {
-  transform: translate3d(
-    calc(var(--mx, 0) * var(--cursor-sens, 1) * 8px),
-    calc(var(--my, 0) * var(--cursor-sens, 1) * 6px),
-    0
-  );
   will-change: transform;
 }
 
@@ -275,7 +254,7 @@
   transform: perspective(900px)
     rotateX(var(--tilt-x, 0deg))
     rotateY(var(--tilt-y, 0deg));
-  transition: transform 0.22s ease-out, border-color 0.25s;
+  transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
@@ -289,7 +268,7 @@
     transparent 45%
   );
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -308,7 +287,9 @@
     0 28px 65px -16px rgba(0, 0, 0, 0.88),
     0 0 0 1px rgba(255, 255, 255, 0.09),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition: transform 0.22s ease-out, border-color 0.25s, box-shadow 0.28s ease-out;
+  transition:
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sys-card-3d::before {
@@ -330,7 +311,7 @@
     transparent 62%
   );
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sys-card-3d:hover .sys-card-glare {
@@ -351,7 +332,6 @@
 
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .hero-content,
-  .spatial-drift,
   .globe-hud,
   .sys-card,
   .sys-card-3d,

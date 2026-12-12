@@ -1,13 +1,16 @@
-import { Compass, Gamepad2, GraduationCap, MapPin, Shield, Trophy } from 'lucide-react';
+import { Compass, Film, Gamepad2, GraduationCap, MapPin, Shield, Trophy } from 'lucide-react';
 import { siteContent } from '../../data/content';
 import { FadeIn } from '../layout/Motion';
 import { Section } from '../layout/Section';
+import { CodeGeassEffect } from '../ui/CodeGeassEffect';
 import { HolographicCard } from '../ui/HolographicCard';
+import { HunterXHunterEffect } from '../ui/HunterXHunterEffect';
+import { JujutsuKaisenEffect } from '../ui/JujutsuKaisenEffect';
 import { MediaFrame } from '../ui/MediaFrame';
 
 export function AboutSection() {
   const { about, education } = siteContent;
-  const { football, travel, gaming } = about;
+  const { football, travel, anime, gaming } = about;
 
   return (
     <Section id="about" index="05" label="Operator Profile" title="About Me">
@@ -283,12 +286,57 @@ export function AboutSection() {
         </div>
       </FadeIn>
 
-      {/* Sub-Section 03 — Video Games */}
+      {/* Sub-Section 03 — Anime */}
       <FadeIn delay={0.09} className="mt-14">
+        <div id="hobby-anime" className="mb-5 flex items-center gap-2.5">
+          <Film className="h-4 w-4 text-accent" aria-hidden="true" />
+          <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+            SUB_03 // VISUAL ARCHIVE — ANIME
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {anime.map((item) => (
+            <HolographicCard key={item.title} className="p-4">
+              {item.title === 'Code Geass' ? (
+                <CodeGeassEffect />
+              ) : item.title === 'Hunter x Hunter' ? (
+                <HunterXHunterEffect />
+              ) : item.title === 'Jujutsu Kaisen' ? (
+                <JujutsuKaisenEffect />
+              ) : (
+                <MediaFrame
+                  src={item.image}
+                  alt={`${item.title} poster artwork`}
+                  aspectClass="aspect-[3/4]"
+                  fallbackCode={item.tag}
+                  fallbackLabel={item.title}
+                  imgClassName="group-hover:scale-105"
+                />
+              )}
+              <div className="mt-4">
+                <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-accent">
+                  <span>{item.tag}</span>
+                  <span className="text-ink-muted">{item.year}</span>
+                </div>
+                <h4 className="mt-1.5 font-display text-lg font-bold text-ink">
+                  {item.title}
+                </h4>
+                <p className="mt-0.5 font-mono text-xs text-ink-secondary">
+                  Studio: {item.studio}
+                </p>
+              </div>
+            </HolographicCard>
+          ))}
+        </div>
+      </FadeIn>
+
+      {/* Sub-Section 04 — Video Games */}
+      <FadeIn delay={0.11} className="mt-14">
         <div id="hobby-gaming" className="mb-5 flex items-center gap-2.5">
           <Gamepad2 className="h-4 w-4 text-rose-400" aria-hidden="true" />
           <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-rose-300">
-            SUB_03 // VIDEO GAMES
+            SUB_04 // VIDEO GAMES
           </h3>
         </div>
 

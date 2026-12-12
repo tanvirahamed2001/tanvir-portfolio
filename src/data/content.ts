@@ -205,6 +205,7 @@ export const siteContent: SiteContent = {
     hobbiesList: [
       { label: 'Football', href: '#hobby-football' },
       { label: 'Traveling', href: '#hobby-travel' },
+      { label: 'Anime', href: '#hobby-anime' },
       { label: 'Video Games', href: '#hobby-gaming' },
     ],
     facts: [

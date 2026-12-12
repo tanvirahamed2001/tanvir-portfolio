@@ -14,6 +14,7 @@ export function App() {
   const [fps, setFps] = useState(60);
   const [appReady, setAppReady] = useState(false);
   const panRatioRef = useRef(0.5);
+  const scrollAnimRafRef = useRef<number>(0);
 
   const { normalizedRef } = useCursorDynamics({
     sensitivity: 1.15,
@@ -24,18 +25,78 @@ export function App() {
     setAppReady(true);
   }, []);
 
-  const handlePan = useCallback((dir: 'left' | 'center' | 'right') => {
-    const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-    const ratio = dir === 'left' ? 0 : dir === 'right' ? 1 : 0.5;
-    panRatioRef.current = ratio;
-    const targetX = Math.round(maxX * ratio);
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      left: targetX,
-      top: window.scrollY,
-      behavior: prefersReduced ? 'auto' : 'smooth',
-    });
-  }, []);
+  const animateScrollTo = useCallback(
+    (targetX: number, targetY: number, durationMs = 680) => {
+      if (scrollAnimRafRef.current) {
+        window.cancelAnimationFrame(scrollAnimRafRef.current);
+        scrollAnimRafRef.current = 0;
+      }
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        window.scrollTo(targetX, targetY);
+        return;
+      }
+
+      const startX = window.scrollX;
+      const startY = window.scrollY;
+      const dx = targetX - startX;
+      const dy = targetY - startY;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+        window.scrollTo(targetX, targetY);
+        return;
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('portfolio:programmatic-scroll', { detail: durationMs + 60 }),
+      );
+
+      const startTime = performance.now();
+      let cancelled = false;
+
+      const cancel = () => {
+        cancelled = true;
+        if (scrollAnimRafRef.current) {
+          window.cancelAnimationFrame(scrollAnimRafRef.current);
+          scrollAnimRafRef.current = 0;
+        }
+        window.removeEventListener('wheel', cancel);
+        window.removeEventListener('touchstart', cancel);
+      };
+
+      window.addEventListener('wheel', cancel, { passive: true, once: true });
+      window.addEventListener('touchstart', cancel, { passive: true, once: true });
+
+      const step = (now: number) => {
+        if (cancelled) return;
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - t, 5);
+        window.scrollTo(startX + dx * eased, startY + dy * eased);
+
+        if (t < 1) {
+          scrollAnimRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          scrollAnimRafRef.current = 0;
+          window.removeEventListener('wheel', cancel);
+          window.removeEventListener('touchstart', cancel);
+        }
+      };
+
+      scrollAnimRafRef.current = window.requestAnimationFrame(step);
+    },
+    [],
+  );
+
+  const handlePan = useCallback(
+    (dir: 'left' | 'center' | 'right') => {
+      const maxX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const ratio = dir === 'left' ? 0 : dir === 'right' ? 1 : 0.5;
+      panRatioRef.current = ratio;
+      animateScrollTo(Math.round(maxX * ratio), window.scrollY, 680);
+    },
+    [animateScrollTo],
+  );
 
   useLayoutEffect(() => {
     function centerHorizontally() {
@@ -98,12 +159,7 @@ export function App() {
         const delta = e.key === 'ArrowLeft' ? -Math.round(maxX * 0.5) : Math.round(maxX * 0.5);
         const nextX = Math.max(0, Math.min(maxX, window.scrollX + delta));
         panRatioRef.current = nextX / maxX;
-        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({
-          left: nextX,
-          top: window.scrollY,
-          behavior: prefersReduced ? 'auto' : 'smooth',
-        });
+        animateScrollTo(nextX, window.scrollY, 680);
       }
     }
 
@@ -123,12 +179,7 @@ export function App() {
         href === '#top'
           ? 0
           : Math.max(0, target.getBoundingClientRect().top + window.scrollY - 76);
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({
-        top,
-        left: centerX,
-        behavior: prefersReduced ? 'auto' : 'smooth',
-      });
+      animateScrollTo(centerX, top, 720);
       window.history.replaceState(null, '', href);
     }
 
@@ -139,13 +190,16 @@ export function App() {
     document.addEventListener('click', onAnchorClick);
 
     return () => {
+      if (scrollAnimRafRef.current) {
+        window.cancelAnimationFrame(scrollAnimRafRef.current);
+      }
       window.removeEventListener('scroll', onScrollPanTrack);
       window.removeEventListener('resize', onViewportResize);
       window.removeEventListener('orientationchange', onViewportResize);
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('click', onAnchorClick);
     };
-  }, []);
+  }, [animateScrollTo]);
 
   return (
     <div className="relative min-h-dvh-safe bg-canvas text-ink">
