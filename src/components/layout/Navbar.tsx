@@ -52,15 +52,10 @@ export function Navbar({ fps }: NavbarProps) {
         aria-label="Primary navigation"
         className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-4 px-6"
       >
-        <a
-          href="#top"
-          aria-label="Tanvir Ahamed Himel — Back to top"
-          className="inline-flex shrink-0 items-center gap-2.5 font-mono text-xs tracking-wider text-ink transition hover:text-accent sm:text-[13px]"
-        >
-          <span className="status-dot" aria-hidden="true" />
-          <span className="hidden sm:inline">{siteContent.nav.brand}</span>
-          <span className="sm:hidden">{siteContent.nav.brandShort}</span>
-        </a>
+        {/* Very-left ambient music toggle */}
+        <div className="flex shrink-0 items-center">
+          <AudioToggle />
+        </div>
 
         {/* Desktop HUD links */}
         <ul className="hidden items-center gap-5 lg:flex">
@@ -81,12 +76,10 @@ export function Navbar({ fps }: NavbarProps) {
           })}
         </ul>
 
-        {/* Right HUD telemetry + actions */}
+        {/* Right HUD telemetry + mobile drawer toggle */}
         <div className="flex items-center gap-2.5">
-          <AudioToggle />
-
           <div
-            className="hidden items-center gap-3 font-mono text-[11px] text-ink-secondary md:flex"
+            className="hidden items-center gap-3 font-mono text-[11px] text-ink-secondary sm:flex"
             aria-label="Renderer telemetry"
           >
             <span className="tabular-nums text-ink">{fps} FPS</span>
