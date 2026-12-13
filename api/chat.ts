@@ -1,4 +1,4 @@
-import { PROFILE_TEXT } from '../src/data/asktanKnowledge';
+import { PROFILE_TEXT } from '../src/data/asktanKnowledge.js';
 
 type ChatRole = 'user' | 'assistant';
 type ProviderName = 'gemini' | 'groq' | 'openrouter';

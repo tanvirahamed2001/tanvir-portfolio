@@ -1,4 +1,5 @@
-import { siteContent, type SiteContent } from './content';
+import { siteContent } from './content.js';
+import type { SiteContent } from './content.js';
 
 /**
  * Converts `siteContent` into a compact, grounded plain-text profile for AskTan.
