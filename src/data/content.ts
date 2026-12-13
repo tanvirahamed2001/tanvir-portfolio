@@ -34,10 +34,7 @@ export interface ProjectKpi {
 
 export interface ProjectDashboardConfig {
   protocol: string;
-  utilization: number;
-  utilizationLabel: string;
   kpis: ProjectKpi[];
-  sparkline: number[];
   pipelineNodes: string[];
 }
 
@@ -325,7 +322,7 @@ export const siteContent: SiteContent = {
       metric: 'OCR + RAG // CITED AUDIT',
       bullets: [
         'Compliance reviewers keyed vendor document data by hand; built Python OCR pipelines (PaddleOCR, Tesseract) that extract fields into validated records, replacing manual entry.',
-        'Built a RAG assistant with LlamaIndex that answers with cited sources; benchmarked Mistral-7B against Phi-2 to choose a model that eliminated hallucinations in compliance audits.',
+        'Built a RAG assistant with LlamaIndex that answers with cited sources; benchmarked Mistral-7B against Phi-2 and chose the setup that reduced unsupported answers in compliance audits.',
         'Traced wrong fields on noisy scans to image quality; added preprocessing and data checks so only clean data reached reviewers.',
       ],
       tags: [
@@ -338,12 +335,7 @@ export const siteContent: SiteContent = {
         'Gradio',
         'Pandas',
       ],
-      links: [
-        {
-          label: 'Repo',
-          url: 'https://github.com/tanvirahamed2001/pfizer-ai-document-intelligence-externship',
-        },
-      ],
+      // TODO: re-add externship repo link once the project is published
     },
     {
       id: 'sattar-metal',
@@ -351,7 +343,7 @@ export const siteContent: SiteContent = {
       company: 'Sattar Metal Industries',
       location: 'Remote',
       period: 'Sep 2023 to Present',
-      metric: '100+ USERS // -17% LATENCY',
+      metric: '100+ USERS // -17% REPORT TIME',
       bullets: [
         "The company couldn't track metal shipments from plant to customer; integrated IoT tracker data with SAP ERP through Java and Node.js REST APIs, giving logistics and warehouse teams live status for 100+ users on an $8M digital transformation program.",
         'Rewrote slow inventory and procurement queries against SAP data, cutting report generation time by 17%.',
@@ -378,15 +370,12 @@ export const siteContent: SiteContent = {
       links: [{ label: 'Code', url: 'https://github.com/tanvirahamed2001/FlareWatch' }],
       dashboard: {
         protocol: 'SPARK_LAKEHOUSE',
-        utilization: 92,
-        utilizationLabel: 'CLUSTER THROUGHPUT',
         kpis: [
           { label: 'Rows', value: '27M+' },
           { label: 'Operators', value: '600+' },
           { label: 'RF Acc', value: '86%' },
           { label: 'Datasets', value: '8' },
         ],
-        sparkline: [42, 48, 54, 51, 63, 72, 69, 78, 84, 81, 88, 91, 89, 94],
         pipelineNodes: [
           'Petrinex 27M Rows',
           'PySpark + Delta',
@@ -412,15 +401,12 @@ export const siteContent: SiteContent = {
       links: [{ label: 'Code', url: 'https://github.com/tanvirahamed2001/Poker-Game' }],
       dashboard: {
         protocol: 'TCP_REPL_CLUSTER',
-        utilization: 88,
-        utilizationLabel: 'FAILOVER READINESS',
         kpis: [
           { label: 'Election', value: 'Bully' },
           { label: 'Ordering', value: 'Lamport' },
           { label: 'State Loss', value: '0%' },
           { label: 'Transport', value: 'TCP/IP' },
         ],
-        sparkline: [78, 82, 80, 85, 84, 62, 87, 89, 88, 91, 90, 92, 93, 92],
         pipelineNodes: [
           'Java TCP Clients',
           'Primary Table Node',
@@ -448,15 +434,12 @@ export const siteContent: SiteContent = {
       ],
       dashboard: {
         protocol: 'EDGE_VOICE_AI',
-        utilization: 79,
-        utilizationLabel: 'EDGE PIPELINE',
         kpis: [
           { label: 'Quiz', value: '13-Q' },
           { label: 'State', value: '/r/:hash' },
           { label: 'Voice', value: 'Whisper' },
           { label: 'LLM', value: 'OpenRouter' },
         ],
-        sparkline: [55, 60, 58, 66, 71, 68, 74, 77, 73, 79, 82, 80, 84, 83],
         pipelineNodes: [
           'Voice / Quiz UI',
           'Whisper STT API',
@@ -483,15 +466,12 @@ export const siteContent: SiteContent = {
       ],
       dashboard: {
         protocol: 'CPP_RT_PIPELINE',
-        utilization: 94,
-        utilizationLabel: 'QUEUE HEALTH',
         kpis: [
           { label: 'Threads', value: 'Prod/Cons' },
           { label: 'Sync', value: 'std::mutex' },
           { label: 'Faults', value: '4 Modes' },
           { label: 'Audit', value: 'CSV Log' },
         ],
-        sparkline: [88, 90, 91, 89, 93, 94, 92, 95, 93, 94, 96, 95, 94, 95],
         pipelineNodes: [
           'Sensor Ingestion',
           'Mutex Queue',
@@ -516,15 +496,12 @@ export const siteContent: SiteContent = {
       links: [{ label: 'Code', url: 'https://github.com/dylandizon/swifttrek' }],
       dashboard: {
         protocol: 'DOCKER_NGINX_WEB',
-        utilization: 84,
-        utilizationLabel: 'ROUTE COVERAGE',
         kpis: [
           { label: 'UI', value: '16 Comps' },
           { label: 'Routes', value: '12 Paths' },
           { label: 'Roles', value: '3 Tiers' },
           { label: 'Infra', value: 'Docker' },
         ],
-        sparkline: [60, 65, 67, 72, 70, 75, 79, 77, 81, 83, 82, 85, 84, 86],
         pipelineNodes: [
           'React 12-Route SPA',
           'Nginx Container',
@@ -551,15 +528,12 @@ export const siteContent: SiteContent = {
       ],
       dashboard: {
         protocol: 'REACT_TX_ENGINE',
-        utilization: 86,
-        utilizationLabel: 'CHECKOUT FLOW',
         kpis: [
           { label: 'UX', value: 'Figma Lead' },
           { label: 'State', value: 'Hooks' },
           { label: 'Seatmap', value: 'Interactive' },
           { label: 'Promo', value: 'Live Total' },
         ],
-        sparkline: [64, 68, 72, 74, 71, 78, 81, 83, 80, 84, 86, 85, 87, 88],
         pipelineNodes: [
           'Showtime Browser',
           'Live Seat Map',

@@ -6,7 +6,7 @@ Personal software engineering portfolio for **Tanvir Ahamed Himel** (Bachelor of
 
 - **Centered WebGL 3D Globe Hero (`src/components/sections/GlobeHero.tsx`):** Custom ray-sphere GLSL globe shader with drag-to-orbit controls, 3D cursor parallax (`u_parallax`), live latitude/longitude & FPS HUD readouts, and 3 render modes (`TELEMETRY`, `WIREFRAME`, `THERMAL`).
 - **Cursor Dynamics & Boot Sequence (`src/hooks/useCursorDynamics.ts`, `src/components/BootLoader.tsx`):** 60–120fps `lerp` cursor tracking driving screen parallax, a trailing `.hud-reticle`, and `.sys-card` 3D tilt + spotlight glow after an animated terminal boot sequence.
-- **Visual Project Telemetry Dashboards (`src/components/ui/ProjectDashboard.tsx`):** Every project card in Selected Systems includes a `LIVE // NOMINAL` status indicator, 4 KPI counters, an animated SVG sparkline/area chart, a utilization gauge, and an expandable node-pipeline architecture diagram.
+- **Project Architecture & KPI Panels (`src/components/ui/ProjectDashboard.tsx`):** Every project card in Selected Systems displays verified KPI stat tiles alongside an expandable node-pipeline architecture diagram.
 - **Live GitHub Telemetry (`scripts/fetch-github-stats.mjs`):** Automated daily GitHub Actions workflow syncing real 52-week contributions, streaks, and repo language breakdown into `public/data/coding-stats.json`.
 - **4-Part About Section (`src/components/sections/AboutSection.tsx`):** Engineering bio + UCalgary CS profile followed by Football (Real Madrid CF & Cristiano Ronaldo), Traveling waypoints (India, United States, Canada, Morocco), Anime archive (Code Geass, Hunter x Hunter, Jujutsu Kaisen), and Dota 2 Terrorblade Arcana spotlight using assets in `public/images/about/`.
 
