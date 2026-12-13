@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-12T06:34:25.605Z",
+  "updatedAt": "2026-12-13T12:02:49.202Z",
   "username": "tanvirahamed2001",
-  "totalContributions": 59,
-  "publicRepos": 9,
+  "totalContributions": 108,
+  "publicRepos": 10,
   "languagesCount": 7,
-  "currentStreak": 1,
+  "currentStreak": 3,
   "months": [
     "Dec",
     "Jan",
@@ -23,80 +23,36 @@
   "languages": [
     {
       "name": "TypeScript",
-      "percentage": 57.1,
+      "percentage": 63.6,
       "color": "#3178c6"
     },
     {
       "name": "Java",
-      "percentage": 27.9,
+      "percentage": 17.5,
       "color": "#b07219"
     },
     {
       "name": "Python",
-      "percentage": 6.7,
+      "percentage": 10.5,
       "color": "#3572A5"
     },
     {
-      "name": "C++",
-      "percentage": 3.3,
-      "color": "#f34b7d"
-    },
-    {
       "name": "JavaScript",
-      "percentage": 2.5,
+      "percentage": 3.7,
       "color": "#f1e05a"
     },
     {
+      "name": "C++",
+      "percentage": 2.1,
+      "color": "#f34b7d"
+    },
+    {
       "name": "CSS",
-      "percentage": 1.3,
+      "percentage": 1.8,
       "color": "#663399"
     }
   ],
   "contributionWeeks": [
-    [
-      {
-        "date": "2025-12-14",
-        "formattedDate": "Dec 14, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-15",
-        "formattedDate": "Dec 15, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-16",
-        "formattedDate": "Dec 16, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-17",
-        "formattedDate": "Dec 17, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-18",
-        "formattedDate": "Dec 18, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-19",
-        "formattedDate": "Dec 19, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-20",
-        "formattedDate": "Dec 20, 2025",
-        "count": 0,
-        "level": 0
-      }
-    ],
     [
       {
         "date": "2025-12-21",
@@ -565,14 +521,14 @@
       {
         "date": "2026-03-05",
         "formattedDate": "Mar 5, 2026",
-        "count": 4,
-        "level": 4
+        "count": 3,
+        "level": 1
       },
       {
         "date": "2026-03-06",
         "formattedDate": "Mar 6, 2026",
-        "count": 13,
-        "level": 4
+        "count": 14,
+        "level": 2
       },
       {
         "date": "2026-03-07",
@@ -586,7 +542,7 @@
         "date": "2026-03-08",
         "formattedDate": "Mar 8, 2026",
         "count": 2,
-        "level": 2
+        "level": 1
       },
       {
         "date": "2026-03-09",
@@ -604,7 +560,7 @@
         "date": "2026-03-11",
         "formattedDate": "Mar 11, 2026",
         "count": 3,
-        "level": 3
+        "level": 1
       },
       {
         "date": "2026-03-12",
@@ -622,7 +578,7 @@
         "date": "2026-03-14",
         "formattedDate": "Mar 14, 2026",
         "count": 16,
-        "level": 4
+        "level": 2
       }
     ],
     [
@@ -636,7 +592,7 @@
         "date": "2026-03-16",
         "formattedDate": "Mar 16, 2026",
         "count": 3,
-        "level": 3
+        "level": 1
       },
       {
         "date": "2026-03-17",
@@ -2038,7 +1994,7 @@
         "date": "2026-10-25",
         "formattedDate": "Oct 25, 2026",
         "count": 3,
-        "level": 3
+        "level": 1
       },
       {
         "date": "2026-10-26",
@@ -2099,14 +2055,14 @@
       {
         "date": "2026-11-04",
         "formattedDate": "Nov 4, 2026",
-        "count": 1,
-        "level": 1
+        "count": 0,
+        "level": 0
       },
       {
         "date": "2026-11-05",
         "formattedDate": "Nov 5, 2026",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
       },
       {
         "date": "2026-11-06",
@@ -2238,7 +2194,7 @@
         "date": "2026-11-26",
         "formattedDate": "Nov 26, 2026",
         "count": 11,
-        "level": 4
+        "level": 1
       },
       {
         "date": "2026-11-27",
@@ -2332,13 +2288,21 @@
         "date": "2026-12-11",
         "formattedDate": "Dec 11, 2026",
         "count": 3,
-        "level": 3
+        "level": 1
       },
       {
         "date": "2026-12-12",
         "formattedDate": "Dec 12, 2026",
-        "count": 0,
-        "level": 0
+        "count": 47,
+        "level": 4
+      }
+    ],
+    [
+      {
+        "date": "2026-12-13",
+        "formattedDate": "Dec 13, 2026",
+        "count": 2,
+        "level": 1
       }
     ]
   ]
