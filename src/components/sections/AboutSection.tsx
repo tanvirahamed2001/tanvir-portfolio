@@ -1,4 +1,4 @@
-import { Compass, Film, Gamepad2, GraduationCap, MapPin, Shield, Trophy } from 'lucide-react';
+import { Compass, Dumbbell, Film, Gamepad2, GraduationCap, MapPin, Shield, Trophy } from 'lucide-react';
 import { siteContent } from '../../data/content';
 import { FadeIn } from '../layout/Motion';
 import { Section } from '../layout/Section';
@@ -10,7 +10,7 @@ import { MediaFrame } from '../ui/MediaFrame';
 
 export function AboutSection() {
   const { about, education } = siteContent;
-  const { football, travel, anime, gaming } = about;
+  const { football, travel, anime, gaming, gym } = about;
 
   return (
     <Section id="about" index="06" label="Operator Profile" title="About Me">
@@ -339,7 +339,7 @@ export function AboutSection() {
         <div id="hobby-gaming" className="mb-5 flex items-center gap-2.5">
           <Gamepad2 className="h-4 w-4 text-rose-400" aria-hidden="true" />
           <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-rose-300">
-            SUB_04 // VIDEO GAMES
+            SUB_04 // VIRTUAL ADVENTURES — VIDEO GAMES
           </h3>
         </div>
 
@@ -401,6 +401,61 @@ export function AboutSection() {
                     {gaming.signature}
                   </p>
                 </div>
+              </div>
+            </div>
+          </div>
+        </HolographicCard>
+      </FadeIn>
+
+      {/* Sub-Section 05 — Gym */}
+      <FadeIn delay={0.13} className="mt-14">
+        <div id="hobby-gym" className="mb-5 flex scroll-mt-24 items-center gap-2.5">
+          <Dumbbell className="h-4 w-4 text-emerald" aria-hidden="true" />
+          <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-emerald">
+            SUB_05 // MUSCLE MECHANICS — GYM
+          </h3>
+        </div>
+
+        <HolographicCard className="border-emerald/35 p-5 shadow-[0_0_40px_rgba(52,211,153,0.12)] hover:border-emerald/60 sm:p-7">
+          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <MediaFrame
+                src={gym.image}
+                alt="Tanvir at the gym"
+                aspectClass="aspect-[3/4] mx-auto max-w-[300px] lg:max-w-none"
+                fit="cover"
+                fallbackCode="MUSCLE_MECHANICS // GYM"
+                fallbackLabel="Gym"
+                className="border-emerald/30 shadow-[0_0_24px_rgba(52,211,153,0.16)]"
+                imgClassName="object-center"
+              />
+            </div>
+
+            <div className="lg:col-span-8">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                <span className="rounded border border-emerald/40 bg-emerald/15 px-2.5 py-0.5 text-emerald">
+                  MUSCLE MECHANICS // GYM
+                </span>
+              </div>
+
+              <h4 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                {gym.title}
+              </h4>
+
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {gym.stats.map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-lg border border-white/[0.08] bg-[#04060a]/80 p-3.5"
+                  >
+                    <p className="font-mono text-[9px] uppercase tracking-wider text-ink-muted">
+                      {stat.label}
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-semibold text-emerald">
+                      {stat.value}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

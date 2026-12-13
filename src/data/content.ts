@@ -137,6 +137,11 @@ export interface SiteContent {
       image: string;
       videos: { src: string; type: string }[];
     };
+    gym: {
+      title: string;
+      image: string;
+      stats: { label: string; value: string }[];
+    };
   };
   experience: ExperienceItem[];
   projects: ProjectItem[];
@@ -208,6 +213,7 @@ export const siteContent: SiteContent = {
       { label: 'Traveling', href: '#hobby-travel' },
       { label: 'Anime', href: '#hobby-anime' },
       { label: 'Video Games', href: '#hobby-gaming' },
+      { label: 'Gym', href: '#hobby-gym' },
     ],
     facts: [
       { label: 'Active Roles', value: 'AI/ML Extern (Pfizer) · SWE (Sattar Metal)' },
@@ -298,6 +304,14 @@ export const siteContent: SiteContent = {
       image: '/images/about/terrorblade-arcana.jpg',
       videos: [
         { src: '/videos/terrorblade-sunder.mp4', type: 'video/mp4' },
+      ],
+    },
+    gym: {
+      title: 'Muscle Mechanics',
+      image: '/images/about/gym.jpg',
+      stats: [
+        { label: 'Bench Right Now', value: '225 pounds' },
+        { label: 'Favorite Day', value: 'Upper Body' },
       ],
     },
   },
