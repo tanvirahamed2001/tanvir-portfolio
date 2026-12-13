@@ -193,7 +193,7 @@ export const siteContent: SiteContent = {
       href: '#projects',
     },
     githubUrl: 'https://github.com/tanvirahamed2001',
-    linkedinUrl: 'https://linkedin.com/in/tanvir-ahamed-himel',
+    linkedinUrl: 'https://www.linkedin.com/in/tanvir-ahamed-himel-1b96a0260/',
   },
   about: {
     paragraphs: [
@@ -617,7 +617,7 @@ export const siteContent: SiteContent = {
     subcopy: 'Open to new-grad software engineering, AI/ML, and data roles.',
     locationBanner: 'CALGARY, AB // OPEN TO RELOCATION & REMOTE',
     email: 'ahmtanvir02@gmail.com',
-    linkedinUrl: 'https://linkedin.com/in/tanvir-ahamed-himel',
+    linkedinUrl: 'https://www.linkedin.com/in/tanvir-ahamed-himel-1b96a0260/',
     githubUrl: 'https://github.com/tanvirahamed2001',
     footerLeft: '© 2026 Tanvir Ahamed Himel',
     footerRight: 'RAW WEBGL GLSL // REACT + TYPESCRIPT',
