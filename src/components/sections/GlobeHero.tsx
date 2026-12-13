@@ -522,7 +522,7 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
       </div>
 
       {/* Interactive 3D Globe HUD anchored inside the Hero footer so it never covers lower cards/footer */}
-      <div className="globe-hud stage-container pointer-events-none relative z-10 mx-auto mt-10 flex flex-wrap items-center justify-center gap-2.5 px-4 sm:justify-between sm:px-6 lg:px-8">
+      <div className="globe-hud stage-container pointer-events-none relative z-10 mx-auto mt-10 flex flex-wrap items-center justify-center gap-2.5 px-4 pb-16 sm:justify-between sm:px-6 sm:pb-0 sm:pr-36 lg:px-8 lg:pr-40">
         <div className="hidden rounded-md border border-white/[0.08] bg-[#04060a]/85 px-2.5 py-1 font-mono text-[10px] text-ink-secondary sm:block sm:text-[11px]">
           ORBIT: <span className="tabular-nums text-accent">{coords.lat}&deg;, {coords.lon}&deg;</span>
         </div>

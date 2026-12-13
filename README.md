@@ -36,3 +36,27 @@ All copy, links, experience entries, projects, skills, and About media metadata 
 1. Push to GitHub (`github.com/tanvirahamed2001/tanvir-portfolio`).
 2. Import the repository in [Vercel](https://vercel.com/new) (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`).
 3. Deploy — `vercel.json` enables clean URLs and serves static assets from `public/`.
+
+## AskTan setup
+
+AskTan is powered by a Vercel Serverless Function ([`api/chat.ts`](api/chat.ts)) grounded directly on [`src/data/content.ts`](src/data/content.ts) via [`src/data/asktanKnowledge.ts`](src/data/asktanKnowledge.ts). API keys stay strictly server-side.
+
+### 1. Get a free Google Gemini API key
+
+1. Open [Google AI Studio](https://aistudio.google.com/apikey) and create a Gemini API key (uses `gemini-3.5-flash-lite` on the free tier by default).
+2. Copy `.env.example` to `.env.local` for local development and set `GEMINI_API_KEY`:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Optional provider swap: set `ASKTAN_PROVIDER=groq` (with `GROQ_API_KEY`) or `ASKTAN_PROVIDER=openrouter` (with `OPENROUTER_API_KEY`) without changing any UI code.
+
+### 2. Set the key in Vercel
+
+1. In Vercel, open **Project → Settings → Environment Variables**.
+2. Add `GEMINI_API_KEY` (and optionally `ASKTAN_PROVIDER=gemini`) for **Production**, **Preview**, and **Development**.
+3. Redeploy so the `/api/chat` serverless function picks up the variables.
+
+### 3. Run locally with `/api/chat`
+
+- **With Vite (`npm run dev`):** `vite.config.ts` mounts a dev-only proxy at `/api/chat` that loads `.env*` server-side and forwards requests directly to `api/chat.ts`.
+- **With Vercel CLI (`vercel dev`):** If you have the Vercel CLI installed (`npm i -g vercel`), run `vercel dev` to emulate the full Vercel routing and serverless runtime locally.

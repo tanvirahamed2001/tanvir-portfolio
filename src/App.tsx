@@ -8,6 +8,7 @@ import { Skills } from './components/sections/Skills';
 import { CodingStats } from './components/sections/CodingStats';
 import { AboutSection } from './components/sections/AboutSection';
 import { ContactFooter, SiteFooter } from './components/sections/ContactFooter';
+import { AskTanLauncher } from './components/ui/AskTan/AskTanLauncher';
 import { useCursorDynamics } from './hooks/useCursorDynamics';
 
 export function App() {
@@ -267,6 +268,8 @@ export function App() {
 
           <SiteFooter />
         </div>
+
+        <AskTanLauncher />
       </div>
     </div>
   );
