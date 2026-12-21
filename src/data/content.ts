@@ -45,6 +45,7 @@ export interface ProjectDemoSlot {
   caption: string;
   /** Swap with a hosted MP4/WebM URL or local `/videos/...` path when ready */
   videoUrl: string;
+  posterUrl?: string;
   placeholderPath: string;
 }
 
@@ -449,16 +450,9 @@ export const siteContent: SiteContent = {
           title: 'Local 640px Baseline vs. AWS 1280px Cloud-Trained YOLO11m',
           duration: '33s',
           caption: 'Split-screen comparison + full HUD',
-          videoUrl: '',
+          videoUrl: '/videos/football-vision-baseline-vs-aws.mp4',
+          posterUrl: '/videos/football-vision-poster.jpg',
           placeholderPath: '/videos/football-vision-baseline-vs-aws.mp4',
-        },
-        {
-          id: 'demo-ucl-unseen',
-          title: 'Unseen UCL Broadcast Clip',
-          duration: '10s',
-          caption: 'Mbappé opening goal, Fix 5 ball tracking + keeper/ref separation',
-          videoUrl: '',
-          placeholderPath: '/videos/football-vision-ucl-clip.mp4',
         },
       ],
     },

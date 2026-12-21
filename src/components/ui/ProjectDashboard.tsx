@@ -19,6 +19,7 @@ function DemoVideoCard({ demo, index }: { demo: ProjectDemoSlot; index: number }
           playsInline
           preload="metadata"
           src={demo.videoUrl}
+          poster={demo.posterUrl}
           aria-label={`Demo ${index + 1}: ${demo.title}`}
           onError={() => setVideoFailed(true)}
           className="aspect-video w-full bg-[#04060a] object-cover"
@@ -50,9 +51,14 @@ function DemoVideoCard({ demo, index }: { demo: ProjectDemoSlot; index: number }
       )}
 
       <div className="flex flex-1 flex-col justify-between gap-1 border-t border-white/[0.06] px-3.5 py-2.5">
-        <p className="font-display text-xs font-semibold leading-snug text-ink sm:text-[13px]">
-          {demo.title}
-        </p>
+        <div className="flex items-start justify-between gap-2.5">
+          <p className="font-display text-xs font-semibold leading-snug text-ink sm:text-[13px]">
+            {demo.title}
+          </p>
+          <span className="shrink-0 rounded border border-violet-400/30 bg-violet-500/15 px-2 py-0.5 font-mono text-[10px] tabular-nums text-violet-200">
+            {demo.duration}
+          </span>
+        </div>
         <p className="font-mono text-[10px] leading-relaxed text-ink-secondary">
           {demo.caption}
         </p>
@@ -107,9 +113,15 @@ export function ProjectDashboard({ project }: ProjectDashboardProps) {
       {hasDemos && demos && (
         <div className="mt-4 border-t border-white/[0.06] pt-3.5">
           <p className="mb-2.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-            Demo Reels
+            {demos.length === 1 ? 'Demo Reel' : 'Demo Reels'}
           </p>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div
+            className={
+              demos.length === 1
+                ? 'mx-auto max-w-[780px]'
+                : 'grid grid-cols-1 gap-3 md:grid-cols-2'
+            }
+          >
             {demos.map((demo, idx) => (
               <DemoVideoCard key={demo.id} demo={demo} index={idx} />
             ))}
