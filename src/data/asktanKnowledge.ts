@@ -38,14 +38,24 @@ export function buildProfileText(content: SiteContent = siteContent): string {
 
   const projectLines = content.projects.map((proj) => {
     const header = `- ${proj.title} (${proj.meta})`;
+    const status = proj.statusBadge ? `  Status: ${proj.statusBadge}` : '';
+    const traction = proj.tractionPill ? `  Traction: ${proj.tractionPill}` : '';
     const hook = `  Overview: ${proj.hook}`;
     const bullets = proj.bullets.map((b) => `  * ${b}`).join('\n');
+    const problems =
+      proj.problemsSolved && proj.problemsSolved.length > 0
+        ? `  Problems Solved & Roadmap:\n${proj.problemsSolved
+            .map((p) => `  * ${p.title}: ${p.description}`)
+            .join('\n')}`
+        : '';
     const tags = `  Stack: ${proj.tags.join(', ')}`;
     const links =
       proj.links.length > 0
         ? `  Links: ${proj.links.map((l) => `${l.label}: ${l.url}`).join(' | ')}`
         : '';
-    return [header, hook, bullets, tags, links].filter(Boolean).join('\n');
+    return [header, status, traction, hook, bullets, problems, tags, links]
+      .filter(Boolean)
+      .join('\n');
   });
   projectLines.push(`More projects on GitHub: ${content.moreOnGithub.url}`);
   sections.push(['PROJECTS', ...projectLines].join('\n'));

@@ -41,14 +41,40 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
               {project.hook}
             </p>
 
-            <ul className="mt-4 space-y-2.5 border-t border-white/[0.08] pt-4 text-sm leading-relaxed text-slate-200 sm:mt-5 sm:pt-5 sm:text-[15.5px]">
-              {project.bullets.map((bullet, idx) => (
-                <li key={idx} className="flex gap-3">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
+            {(project.statusBadge || project.tractionPill || (project.categories && project.categories.length > 0)) && (
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                {project.statusBadge && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-violet-400/35 bg-violet-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-violet-200 shadow-[0_0_18px_rgba(139,92,246,0.14)]">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-violet-300" aria-hidden="true" />
+                    <span>{project.statusBadge}</span>
+                  </span>
+                )}
+                {project.tractionPill && (
+                  <span className="inline-flex items-center rounded-md border border-white/15 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-slate-200">
+                    {project.tractionPill}
+                  </span>
+                )}
+                {project.categories?.map((category) => (
+                  <span
+                    key={category}
+                    className="inline-flex items-center rounded-md border border-accent/20 bg-accent/[0.06] px-2 py-0.5 font-mono text-[10px] text-accent/90"
+                  >
+                    {category}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {project.bullets.length > 0 && (
+              <ul className="mt-4 space-y-2.5 border-t border-white/[0.08] pt-4 text-sm leading-relaxed text-slate-200 sm:mt-5 sm:pt-5 sm:text-[15.5px]">
+                {project.bullets.map((bullet, idx) => (
+                  <li key={idx} className="flex gap-3">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {/* Layer 3: Live digital telemetry dashboard + tags + action links */}
@@ -67,31 +93,33 @@ function SystemCard({ project, delay }: { project: ProjectItem; delay: number })
                 ))}
               </div>
 
-              <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto sm:gap-3">
-                {project.links.map((link) => {
-                  const isLive = link.label === 'Live';
-                  return (
-                    <a
-                      key={link.url}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-xs transition sm:min-h-10 sm:flex-initial sm:text-sm ${
-                        isLive
-                          ? 'bg-accent font-semibold text-accent-ink shadow-[0_0_20px_rgba(56,189,248,0.25)] hover:brightness-110'
-                          : 'border border-white/15 bg-[#04060a]/85 text-ink hover:border-accent/60 hover:text-accent'
-                      }`}
-                    >
-                      {isLive ? (
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      )}
-                      <span>{link.label}</span>
-                    </a>
-                  );
-                })}
-              </div>
+              {project.links.length > 0 && (
+                <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto sm:gap-3">
+                  {project.links.map((link) => {
+                    const isLive = link.label === 'Live';
+                    return (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-xs transition sm:min-h-10 sm:flex-initial sm:text-sm ${
+                          isLive
+                            ? 'bg-accent font-semibold text-accent-ink shadow-[0_0_20px_rgba(56,189,248,0.25)] hover:brightness-110'
+                            : 'border border-white/15 bg-[#04060a]/85 text-ink hover:border-accent/60 hover:text-accent'
+                        }`}
+                      >
+                        {isLive ? (
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        <span>{link.label}</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </article>

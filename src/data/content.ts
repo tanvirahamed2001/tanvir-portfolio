@@ -30,6 +30,22 @@ export interface ProjectLink {
 export interface ProjectKpi {
   label: string;
   value: string;
+  detail?: string;
+}
+
+export interface ProjectProblem {
+  title: string;
+  description: string;
+}
+
+export interface ProjectDemoSlot {
+  id: string;
+  title: string;
+  duration: string;
+  caption: string;
+  /** Swap with a hosted MP4/WebM URL or local `/videos/...` path when ready */
+  videoUrl: string;
+  placeholderPath: string;
 }
 
 export interface ProjectDashboardConfig {
@@ -50,6 +66,11 @@ export interface ProjectItem {
   featured: boolean;
   links: ProjectLink[];
   dashboard: ProjectDashboardConfig;
+  categories?: string[];
+  statusBadge?: string;
+  tractionPill?: string;
+  problemsSolved?: ProjectProblem[];
+  demos?: ProjectDemoSlot[];
 }
 
 export interface SkillGroup {
@@ -353,6 +374,94 @@ export const siteContent: SiteContent = {
     },
   ],
   projects: [
+    {
+      id: 'football-vision',
+      code: 'CV_01 // COMPUTER VISION',
+      metric: '0.897 mAP50 // -97% BALL JUMPS',
+      title: 'Football-Vision: Broadcast Football Analytics & Computer Vision Pipeline',
+      meta: 'December 2026',
+      categories: ['Computer Vision', 'AI/ML', 'Python', 'AWS', 'Data Pipeline'],
+      statusBadge: 'In Progress — Fix 6: Pitch Homography Radar',
+      tractionPill: '15,000+ LinkedIn impressions',
+      hook: 'End-to-end computer vision pipeline that turns 1080p football broadcast footage into tracked player/ball trajectories, team possession splits, pass/turnover telemetry, and a live tactical HUD.',
+      bullets: [
+        'Containerized and fine-tuned YOLO11m at 1280px on an AWS EC2 g4dn.xlarge (Tesla T4) with S3 artifact storage, raising raw ball detections from 373 to 1,501 frames (28.9% -> 96.6% coverage) and lifting detected passes/turnovers from 2/7 to 29/41.',
+        'Stabilized unseen UCL broadcast tracking (Real Madrid vs. Arsenal) with a morphological green-turf upper-envelope mask, sparse Lucas-Kanade camera-pan compensation, dynamic programming tracklet scoring, and velocity/gap-gated trail breaking—cutting >120px jumps from 99 to 3.',
+        'Added CIE LAB + K-Means jersey clustering with per-team 1.5x 90th-percentile outlier filtering to isolate goalkeepers and referees, restoring realistic possession splits (100%/0% -> 86.4%/13.6%), backed by 115 passing unit tests.',
+      ],
+      tags: [
+        'Python',
+        'PyTorch',
+        'Ultralytics YOLO11',
+        'BoT-SORT',
+        'OpenCV',
+        'scikit-learn',
+        'NumPy',
+        'FFmpeg',
+        'Docker',
+        'AWS (EC2 g4dn.xlarge / Tesla T4, S3)',
+        'Apple Silicon MPS',
+        'pytest',
+      ],
+      featured: true,
+      links: [],
+      dashboard: {
+        protocol: 'CV_BROADCAST_PIPELINE',
+        kpis: [
+          { label: 'mAP50', value: '0.897', detail: 'AWS 1280px YOLO11m' },
+          { label: 'Raw Ball Detections', value: '4.0x', detail: '28.9% -> 96.6% coverage' },
+          { label: 'Ball Jumps (>120px)', value: '-97%', detail: '99 -> 3 on unseen UCL footage' },
+          { label: 'Passing Unit Tests', value: '115', detail: '+24% player detections/frame' },
+        ],
+        pipelineNodes: [
+          '1080p Broadcast',
+          'YOLO11m 1280px (AWS T4)',
+          'BoT-SORT + Turf Mask',
+          'LAB K-Means Teams',
+          'Live Tactical HUD',
+        ],
+      },
+      problemsSolved: [
+        {
+          title: 'Small-Ball Recall at Wide Angles',
+          description:
+            'Standard 640px models lost the ball across wide tactical shots. Containerized and fine-tuned YOLO11m at 1280px on an AWS EC2 g4dn.xlarge (Tesla T4) with S3 artifact storage, raising raw ball detections from 373 to 1,501 frames and lifting detected passes/turnovers from 2/7 to 29/41.',
+        },
+        {
+          title: 'False Positives & Teleporting Trails on Unseen Footage',
+          description:
+            'On an unseen UCL clip (Real Madrid vs. Arsenal), lowering confidence to 0.10 caught motion-blurred balls but surfaced static false positives on ad boards and pitch marks. Added a morphological green-turf upper-envelope mask, sparse Lucas-Kanade camera-pan compensation, dynamic programming tracklet scoring, and velocity/gap-gated trail breaking—cutting >120px jumps from 99 to 3 while preserving 57.5% real-ball detections.',
+        },
+        {
+          title: 'Goalkeeper & Referee Misclassification',
+          description:
+            'Added CIE LAB + K-Means jersey clustering with per-team 1.5x 90th-percentile outlier filtering to isolate keepers and referees, restoring realistic possession tracking (100%/0% -> 86.4%/13.6%).',
+        },
+        {
+          title: 'Known Limitation & Roadmap',
+          description:
+            'The current 2D HUD minimap uses linear screen-space scaling, which drifts during camera zooms and pans. Next iteration: 32-keypoint YOLOv11-pose pitch landmark detection with RANSAC homography (cv2.findHomography) to project onto a canonical 105m x 68m pitch plane for metric sprint speeds and pass distances.',
+        },
+      ],
+      demos: [
+        {
+          id: 'demo-baseline-vs-aws',
+          title: 'Local 640px Baseline vs. AWS 1280px Cloud-Trained YOLO11m',
+          duration: '33s',
+          caption: 'Split-screen comparison + full HUD',
+          videoUrl: '',
+          placeholderPath: '/videos/football-vision-baseline-vs-aws.mp4',
+        },
+        {
+          id: 'demo-ucl-unseen',
+          title: 'Unseen UCL Broadcast Clip',
+          duration: '10s',
+          caption: 'Mbappé opening goal, Fix 5 ball tracking + keeper/ref separation',
+          videoUrl: '',
+          placeholderPath: '/videos/football-vision-ucl-clip.mp4',
+        },
+      ],
+    },
     {
       id: 'flarewatch',
       code: 'SYS_01 // DATA & AI',
