@@ -478,24 +478,23 @@ export function GlobeHero({ onFpsUpdate, cursorParallaxRef }: GlobeHeroProps) {
 
       <div className="stage-container pointer-events-none relative z-10 mx-auto my-auto px-4 sm:px-6 lg:px-8">
         <div className="hero-content mx-auto flex max-w-3xl flex-col items-center text-center">
-          <h1 className="reveal-item delay-1 font-display text-[2.15rem] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl md:text-6xl lg:text-[4.25rem]">
-            {hero.name}
-          </h1>
-
-          <p className="reveal-item delay-2 mt-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-accent sm:text-sm sm:tracking-[0.18em] md:text-base">
+          <p className="reveal-item delay-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-accent sm:text-xs sm:tracking-[0.18em]">
             {hero.title}
           </p>
 
-          <div className="reveal-item delay-3 mt-5 space-y-1.5">
-            <p className="text-base font-medium text-ink/90 sm:text-lg">
-              {hero.degree}
-            </p>
-            <p className="font-mono text-xs text-ink-secondary sm:text-sm">
-              {hero.location}
-            </p>
-          </div>
+          <h1 className="reveal-item delay-1 mt-2.5 font-display text-[2rem] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl md:text-6xl lg:text-[4rem]">
+            {hero.name}
+          </h1>
 
-          <div className="reveal-item delay-4 pointer-events-auto mt-8 flex flex-wrap items-center justify-center gap-3">
+          <p className="reveal-item delay-2 mt-4 max-w-2xl font-display text-lg font-semibold leading-snug text-ink/95 sm:mt-5 sm:text-2xl md:text-[1.7rem]">
+            {hero.headline}
+          </p>
+
+          <p className="reveal-item delay-3 mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base md:text-lg">
+            {hero.subheadline}
+          </p>
+
+          <div className="reveal-item delay-4 pointer-events-auto mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8">
             <StarButton href={hero.primaryCta.href}>{hero.primaryCta.label}</StarButton>
 
             <a

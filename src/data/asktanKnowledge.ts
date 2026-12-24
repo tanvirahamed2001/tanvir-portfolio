@@ -13,6 +13,8 @@ export function buildProfileText(content: SiteContent = siteContent): string {
       'IDENTITY & SUMMARY',
       `Name: ${content.hero.name}`,
       `Title: ${content.hero.title}`,
+      `Headline: ${content.hero.headline}`,
+      `Subheadline: ${content.hero.subheadline}`,
       `Location: ${content.hero.location} (${content.contact.locationBanner})`,
       `Summary: ${content.meta.description}`,
       ...content.about.paragraphs.map((p) => `- ${p}`),
@@ -26,21 +28,41 @@ export function buildProfileText(content: SiteContent = siteContent): string {
 
   const experienceLines = content.experience.map((exp) => {
     const header = `- ${exp.role} at ${exp.company}${exp.location ? ` (${exp.location})` : ''} | ${exp.period}`;
+    const storyLines: string[] = [];
+    if (exp.story) {
+      storyLines.push(`  The problem: ${exp.story.problem}`);
+      storyLines.push(
+        `  ${exp.story.result ? 'How Tanvir worked it out' : 'What Tanvir did'}: ${exp.story.approach}`,
+      );
+      if (exp.story.result) storyLines.push(`  What changed: ${exp.story.result}`);
+      if (exp.story.skill) storyLines.push(`  What this shows: ${exp.story.skill}`);
+    }
+    const story = storyLines.length > 0 ? `\n${storyLines.join('\n')}` : '';
     const bullets = exp.bullets.map((b) => `  * ${b}`).join('\n');
     const tags = `  Tags: ${exp.tags.join(', ')}`;
     const links =
       exp.links && exp.links.length > 0
         ? `\n  Links: ${exp.links.map((l) => `${l.label}: ${l.url}`).join(' | ')}`
         : '';
-    return `${header}\n${bullets}\n${tags}${links}`;
+    return `${header}${story}\n${bullets}\n${tags}${links}`;
   });
   sections.push(['EXPERIENCE', ...experienceLines].join('\n'));
 
   const projectLines = content.projects.map((proj) => {
-    const header = `- ${proj.title} (${proj.meta})`;
+    const header = `- ${proj.title}${proj.technicalTitle ? ` [${proj.technicalTitle}]` : ''} (${proj.meta})`;
     const status = proj.statusBadge ? `  Status: ${proj.statusBadge}` : '';
     const traction = proj.tractionPill ? `  Traction: ${proj.tractionPill}` : '';
     const hook = `  Overview: ${proj.hook}`;
+    const storyLines: string[] = [];
+    if (proj.story) {
+      storyLines.push(`  The problem: ${proj.story.problem}`);
+      storyLines.push(
+        `  ${proj.story.result ? 'How Tanvir worked it out' : 'What Tanvir did'}: ${proj.story.approach}`,
+      );
+      if (proj.story.result) storyLines.push(`  What changed: ${proj.story.result}`);
+      if (proj.story.skill) storyLines.push(`  What this shows: ${proj.story.skill}`);
+    }
+    const story = storyLines.join('\n');
     const bullets = proj.bullets.map((b) => `  * ${b}`).join('\n');
     const problems =
       proj.problemsSolved && proj.problemsSolved.length > 0
@@ -53,7 +75,7 @@ export function buildProfileText(content: SiteContent = siteContent): string {
       proj.links.length > 0
         ? `  Links: ${proj.links.map((l) => `${l.label}: ${l.url}`).join(' | ')}`
         : '';
-    return [header, status, traction, hook, bullets, problems, tags, links]
+    return [header, status, traction, hook, story, bullets, problems, tags, links]
       .filter(Boolean)
       .join('\n');
   });

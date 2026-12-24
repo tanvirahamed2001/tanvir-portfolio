@@ -10,6 +10,13 @@ export interface ExperienceLink {
   url: string;
 }
 
+export interface ProjectStory {
+  problem: string;
+  approach: string;
+  result?: string;
+  skill?: string;
+}
+
 export interface ExperienceItem {
   id: string;
   role: string;
@@ -17,6 +24,7 @@ export interface ExperienceItem {
   location?: string;
   period: string;
   metric: string;
+  story?: ProjectStory;
   bullets: string[];
   tags: string[];
   links?: ExperienceLink[];
@@ -60,8 +68,10 @@ export interface ProjectItem {
   code: string;
   metric: string;
   title: string;
+  technicalTitle?: string;
   meta: string;
   hook: string;
+  story: ProjectStory;
   bullets: string[];
   tags: string[];
   featured: boolean;
@@ -114,6 +124,8 @@ export interface SiteContent {
   hero: {
     name: string;
     title: string;
+    headline: string;
+    subheadline: string;
     degree: string;
     location: string;
     primaryCta: {
@@ -209,7 +221,9 @@ export const siteContent: SiteContent = {
   },
   hero: {
     name: 'Tanvir Ahamed Himel',
-    title: 'Software Engineer · AI/ML & Data',
+    title: 'Software Engineer · AI & Data',
+    headline: 'I build software and data tools that turn messy information into something people can trust.',
+    subheadline: 'Computer Science graduate in Calgary, looking for my first full-time role in software, data, or AI.',
     degree: 'Bachelor of Computer Science, University of Calgary (2026)',
     location: 'Calgary, AB · Open to relocation',
     primaryCta: {
@@ -342,6 +356,11 @@ export const siteContent: SiteContent = {
       location: 'Remote',
       period: 'May 2026 to Present',
       metric: 'OCR + RAG // CITED AUDIT',
+      story: {
+        problem: 'Important details from scanned documents were being typed in by hand, which is slow and easy to get wrong.',
+        approach: 'I built software that reads the scans and pulls the details out. Some came back wrong, and the reading tool looked like the cause. It was really the blurry scans, so I added a step that cleans them up first.',
+        result: 'Details come out checked and organized, and my question and answer tool always shows where an answer came from.',
+      },
       bullets: [
         'Compliance reviewers keyed vendor document data by hand; built Python OCR pipelines (PaddleOCR, Tesseract) that extract fields into validated records, replacing manual entry.',
         'Built a RAG assistant with LlamaIndex that answers with cited sources; benchmarked Mistral-7B against Phi-2 and chose the setup that reduced unsupported answers in compliance audits.',
@@ -366,6 +385,11 @@ export const siteContent: SiteContent = {
       location: 'Remote',
       period: 'Sep 2023 to Present',
       metric: '100+ USERS // -17% REPORT TIME',
+      story: {
+        problem: 'Staff needed to follow metal shipments from the plant to the customer, and the reports they relied on were slow.',
+        approach: "I helped connect shipment information to the company's main business system. I also found why the reports were slow and rewrote the part that was holding them up.",
+        result: 'More than 100 people use the system, and reports take 17% less time.',
+      },
       bullets: [
         "The company couldn't track metal shipments from plant to customer; integrated IoT tracker data with SAP ERP through Java and Node.js REST APIs, giving logistics and warehouse teams live status for 100+ users on an $8M digital transformation program.",
         'Rewrote slow inventory and procurement queries against SAP data, cutting report generation time by 17%.',
@@ -379,14 +403,19 @@ export const siteContent: SiteContent = {
       id: 'football-vision',
       code: 'CV_01 // COMPUTER VISION',
       metric: '0.897 mAP50 // -97% BALL JUMPS',
-      title: 'Football-Vision: Broadcast Football Analytics & Computer Vision Pipeline',
+      title: 'Football-Vision: Match Stats From Ordinary TV Footage',
       meta: 'December 2026',
       categories: ['Computer Vision', 'AI/ML', 'Python', 'AWS', 'Data Pipeline'],
       statusBadge: 'In Progress — Fix 6: Pitch Homography Radar',
       tractionPill: '15,000+ LinkedIn impressions',
-      hook: 'End-to-end computer vision pipeline that turns 1080p football broadcast footage into tracked player/ball trajectories, team possession splits, pass/turnover telemetry, and a live tactical HUD.',
+      hook: 'Software that watches a football match and works out who has the ball, who passed it, and when it was lost.',
+      story: {
+        problem: 'I wanted match stats from normal TV footage, but my software kept losing the ball. It could follow it for only 29% of the clip, so the stats meant nothing.',
+        approach: 'I fixed the ball first, because every other stat depends on it. I trained the software on sharper images, then tried it on a match it had never seen. It started mistaking advertising boards for the ball, so I taught it to ignore anything off the pitch.',
+        result: 'It now follows the ball for nearly 97% of the clip, counting short gaps it fills in. Passes found went from 2 to 29.',
+      },
       bullets: [
-        'Containerized and fine-tuned YOLO11m at 1280px on an AWS EC2 g4dn.xlarge (Tesla T4) with S3 artifact storage, raising raw ball detections from 373 to 1,501 frames (28.9% -> 96.6% coverage) and lifting detected passes/turnovers from 2/7 to 29/41.',
+        'Containerized and fine-tuned YOLO11m at 1280px on an AWS EC2 g4dn.xlarge (Tesla T4) with S3 artifact storage, raising raw ball detections from 373 to 1,501 frames (28.9% to 96.6% ball coverage, including short gaps filled in) and lifting detected passes/turnovers from 2/7 to 29/41.',
         'Stabilized unseen UCL broadcast tracking (Real Madrid vs. Arsenal) with a morphological green-turf upper-envelope mask, sparse Lucas-Kanade camera-pan compensation, dynamic programming tracklet scoring, and velocity/gap-gated trail breaking—cutting >120px jumps from 99 to 3.',
         'Added CIE LAB + K-Means jersey clustering with per-team 1.5x 90th-percentile outlier filtering to isolate goalkeepers and referees, restoring realistic possession splits (100%/0% -> 86.4%/13.6%), backed by 115 passing unit tests.',
       ],
@@ -410,7 +439,7 @@ export const siteContent: SiteContent = {
         protocol: 'CV_BROADCAST_PIPELINE',
         kpis: [
           { label: 'mAP50', value: '0.897', detail: 'AWS 1280px YOLO11m' },
-          { label: 'Raw Ball Detections', value: '4.0x', detail: '28.9% -> 96.6% coverage' },
+          { label: 'Raw Ball Detections', value: '4.0x', detail: '28.9% to 96.6% ball coverage, including short gaps filled in' },
           { label: 'Ball Jumps (>120px)', value: '-97%', detail: '99 -> 3 on unseen UCL footage' },
           { label: 'Passing Unit Tests', value: '115', detail: '+24% player detections/frame' },
         ],
@@ -447,9 +476,9 @@ export const siteContent: SiteContent = {
       demos: [
         {
           id: 'demo-baseline-vs-aws',
-          title: 'Local 640px Baseline vs. AWS 1280px Cloud-Trained YOLO11m',
+          title: 'Before and after: how well it follows the ball',
           duration: '33s',
-          caption: 'Split-screen comparison + full HUD',
+          caption: 'Left: my first version. Right: the improved one, with live match stats.',
           videoUrl: '/videos/football-vision-baseline-vs-aws.mp4',
           posterUrl: '/videos/football-vision-poster.jpg',
           placeholderPath: '/videos/football-vision-baseline-vs-aws.mp4',
@@ -460,13 +489,18 @@ export const siteContent: SiteContent = {
       id: 'flarewatch',
       code: 'SYS_01 // DATA & AI',
       metric: '27M+ ROWS // 86% RF ACC',
-      title: 'FlareWatch: Alberta Energy Emissions Intelligence',
-      meta: 'Mar 2026 · Calgary Databricks AI Agent Hackathon',
-      hook: 'Regulatory risk scoring for Alberta oil & gas operators on real Petrinex data.',
+      title: 'FlareWatch: Finding Which Energy Sites Need Attention First',
+      meta: 'Mar 2026 · Calgary Databricks AI Hackathon, a one-day build event',
+      hook: 'A tool that shows which Alberta oil and gas companies burn off the most gas for what they produce.',
+      story: {
+        problem: 'Energy companies in Alberta report how much gas they burn off, but the records run to more than 27 million rows. Who should be looked at first?',
+        approach: 'Looking at totals would mostly point to the biggest companies, so I compared the gas burned with how much each one produced. Then I sorted sites into high, medium and low risk. My teammates built the charts and part of the data.',
+        result: 'In one day, we ranked more than 600 companies. We also found that gas burning stayed fairly steady even when oil prices moved.',
+      },
       bullets: [
         "Regulators couldn't see facility risk across 27M+ rows in 8 datasets; built a Spark/Delta Lake pipeline and risk-scoring engine ranking 600+ operators HIGH/MEDIUM/LOW.",
         'Trained a Random Forest classifier (tracked in MLflow) at 86% accuracy; exposed the data through a Genie AI assistant so non-technical users can query in plain English.',
-        'Defined an emissions-per-barrel metric and correlated flaring with WTI oil prices, surfacing the highest-intensity facility in the data.',
+        'Defined an emissions-per-barrel metric and correlated flaring with WTI oil prices, comparing flaring across 12 months of price changes.',
       ],
       tags: ['Python', 'PySpark', 'Databricks', 'Delta Lake', 'MLflow', 'SQL', 'Genie AI'],
       featured: true,
@@ -491,9 +525,14 @@ export const siteContent: SiteContent = {
       id: 'holdemnet',
       code: 'SYS_02 // DISTRIBUTED',
       metric: 'BULLY ELECTION // ZERO LOSS',
-      title: 'HoldemNet: Fault-Tolerant Distributed Poker',
-      meta: 'Jan 2025 to Apr 2025 · Distributed Systems Course Project',
-      hook: "Multiplayer Texas Hold'em that survives server crashes mid-game.",
+      title: 'HoldemNet: A Poker Game That Survives a Crash',
+      meta: 'Jan 2025 to Apr 2025 · University team project',
+      hook: 'An online poker game that keeps going even when the computer running it fails.',
+      story: {
+        problem: "In many simple online games, if the main computer crashes, the game is gone, along with everyone's chips.",
+        approach: 'My team kept live copies of each game on backup computers. They check on each other, and if the main one goes quiet, a backup takes over. To prove it, we crashed the main computer on purpose in the middle of live games.',
+        result: 'The games carried on, and no progress was lost in our tests.',
+      },
       bullets: [
         'A single server crash ended every game; designed a Java client-server system with heartbeat checks and Bully leader election, so a backup takes over and games keep running.',
         'Players could see moves in different orders across servers; ordered events with Lamport clocks and a replication manager so every player sees the same table.',
@@ -522,9 +561,13 @@ export const siteContent: SiteContent = {
       id: 'varkly',
       code: 'SYS_03 // FULL-STACK AI',
       metric: 'SERVERLESS // WHISPER VOICE',
-      title: 'Varkly: VARK Learning Style Quiz',
-      meta: 'Mar 2026 · ZOOTech Cursor Hackathon',
-      hook: 'A 13-question quiz that turns your learning style into copy-ready AI prompts.',
+      title: 'Varkly: Helping AI Explain Things Your Way',
+      meta: 'Mar 2026 · ZOOTech Hackathon, a weekend build event',
+      hook: 'A 13-question quiz that finds how you learn best, then writes the instructions to give your AI tool.',
+      story: {
+        problem: 'People learn in different ways, but AI tools explain everything the same way unless you know how to ask.',
+        approach: 'In one weekend, my team built a 13-question quiz that finds how you learn best and writes the instructions to give your AI tool. We left out sign-ups so anyone could start right away.',
+      },
       bullets: [
         'Serverless by design: quiz state lives in sessionStorage and results are base64-encoded into shareable /r/:hash URLs, with no accounts and no database.',
         'Added a hands-free voice mode by integrating Whisper speech-to-text and OpenRouter LLM services through APIs.',
@@ -555,9 +598,14 @@ export const siteContent: SiteContent = {
       id: 'uav-sensor-monitor',
       code: 'SYS_04 // REAL-TIME C++',
       metric: 'MULTITHREADED // MUTEX QUEUE',
-      title: 'UAV Sensor Monitor & Fault Detection',
-      meta: 'C++',
-      hook: 'A real-time telemetry pipeline that detects faults and triggers failsafes.',
+      title: 'Drone Safety Monitor: Catching Problems Early',
+      technicalTitle: 'UAV Sensor Monitor & Fault Detection (C++)',
+      meta: 'Mar 2026 · Personal project',
+      hook: "A simulation that watches a drone's sensors and reacts when something goes wrong.",
+      story: {
+        problem: 'When a drone overheats or loses its GPS signal, there is little time to react.',
+        approach: "I built a simulation that keeps reading the drone's sensors while it checks for four kinds of trouble. Each one has its own safe response, such as slowing down or returning home.",
+      },
       bullets: [
         'Decoupled high-frequency sensor ingestion from fault evaluation with a multithreaded producer-consumer design (mutex-protected shared queue) and no race conditions.',
         'Detects single and compound faults (altitude drop, motor overheat, battery critical, GPS loss) with automated failsafe responses; thresholds load from a config file without recompiling, and CSV logs make every fault reproducible.',
@@ -587,9 +635,13 @@ export const siteContent: SiteContent = {
       id: 'swifttrek',
       code: 'SYS_05 // WEB SYSTEMS',
       metric: '16 COMPONENTS // DOCKER',
-      title: 'SwiftTrek: Travel Booking Web App',
-      meta: 'Jan 2025 to Apr 2025 · SENG 513 Project',
-      hook: 'One booking flow for hotels, cars, and transportation.',
+      title: 'SwiftTrek: One Place to Book a Whole Trip',
+      meta: 'Jan 2025 to Apr 2025 · University team project',
+      hook: 'A travel site for booking hotels, cars and transport together.',
+      story: {
+        problem: 'Planning a trip often means jumping between separate sites for the hotel, the car and the transport.',
+        approach: 'My team built one site where you can book all three, with different views for travellers, businesses and administrators.',
+      },
       bullets: [
         'Travellers juggled separate sites; built a single booking flow across 16 React components and 12 routes for 3 account types (guest, business, admin).',
         'Containerized with Docker and served through Nginx; Firebase Auth and Firestore for accounts and data.',
@@ -617,9 +669,13 @@ export const siteContent: SiteContent = {
       id: 'cinemagic',
       code: 'SYS_06 // INTERFACE & UX',
       metric: 'FIGMA → REACT // LIVE UI',
-      title: 'CineMagic: Indie Theatre Ticket Booking',
-      meta: 'Sep 2023 to Dec 2023 · HCI Course Project',
-      hook: 'Discovery and ticketing for an independent Calgary theatre.',
+      title: 'CineMagic: Movie Booking for an Independent Theatre',
+      meta: 'Sep 2023 to Dec 2023 · University design project',
+      hook: 'A booking site for people who love indie films.',
+      story: {
+        problem: 'Buying a movie ticket takes many small steps, and one confusing step can make people give up.',
+        approach: 'I led the design and drew every screen before we wrote any code, so we could fix confusing steps early. Then I helped build it, with a seat map you can click and a running total.',
+      },
       bullets: [
         'As UI lead, designed Figma wireframes and prototypes, then built the transaction flow in React: showtimes, ticket categories with a live subtotal, interactive seat map, promo-code checkout, and order history.',
       ],

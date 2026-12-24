@@ -5,6 +5,30 @@ import type { ProjectDemoSlot, ProjectItem } from '../../data/content';
 
 interface ProjectDashboardProps {
   project: ProjectItem;
+  hideDemos?: boolean;
+}
+
+export function DemoReelSection({ demos }: { demos: ProjectDemoSlot[] }) {
+  if (demos.length === 0) return null;
+
+  return (
+    <div className="mt-4 rounded-xl border border-white/[0.1] bg-[#04070d]/[0.92] p-3.5 sm:p-4">
+      <p className="mb-2.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+        {demos.length === 1 ? 'Demo Reel' : 'Demo Reels'}
+      </p>
+      <div
+        className={
+          demos.length === 1
+            ? 'mx-auto max-w-[780px]'
+            : 'grid grid-cols-1 gap-3 md:grid-cols-2'
+        }
+      >
+        {demos.map((demo, idx) => (
+          <DemoVideoCard key={demo.id} demo={demo} index={idx} />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function DemoVideoCard({ demo, index }: { demo: ProjectDemoSlot; index: number }) {
@@ -67,12 +91,12 @@ function DemoVideoCard({ demo, index }: { demo: ProjectDemoSlot; index: number }
   );
 }
 
-export function ProjectDashboard({ project }: ProjectDashboardProps) {
+export function ProjectDashboard({ project, hideDemos = false }: ProjectDashboardProps) {
   const { dashboard, id, demos, problemsSolved } = project;
   const shouldReduceMotion = useReducedMotion();
   const drawerId = `architecture-${id}`;
   const hasProblems = Boolean(problemsSolved && problemsSolved.length > 0);
-  const hasDemos = Boolean(demos && demos.length > 0);
+  const hasDemos = Boolean(!hideDemos && demos && demos.length > 0);
 
   const [expanded, setExpanded] = useState(false);
 
