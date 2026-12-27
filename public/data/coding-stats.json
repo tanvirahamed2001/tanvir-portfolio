@@ -1,12 +1,11 @@
 {
-  "updatedAt": "2026-12-26T04:54:56.084Z",
+  "updatedAt": "2026-12-27T04:42:55.988Z",
   "username": "tanvirahamed2001",
   "totalContributions": 157,
   "publicRepos": 9,
   "languagesCount": 8,
   "currentStreak": 0,
   "months": [
-    "Dec",
     "Jan",
     "Feb",
     "Mar",
@@ -53,50 +52,6 @@
     }
   ],
   "contributionWeeks": [
-    [
-      {
-        "date": "2025-12-28",
-        "formattedDate": "Dec 28, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-29",
-        "formattedDate": "Dec 29, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-30",
-        "formattedDate": "Dec 30, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-31",
-        "formattedDate": "Dec 31, 2025",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2026-01-01",
-        "formattedDate": "Jan 1, 2026",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2026-01-02",
-        "formattedDate": "Jan 2, 2026",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2026-01-03",
-        "formattedDate": "Jan 3, 2026",
-        "count": 0,
-        "level": 0
-      }
-    ],
     [
       {
         "date": "2026-01-04",
@@ -2337,6 +2292,14 @@
       {
         "date": "2026-12-26",
         "formattedDate": "Dec 26, 2026",
+        "count": 0,
+        "level": 0
+      }
+    ],
+    [
+      {
+        "date": "2026-12-27",
+        "formattedDate": "Dec 27, 2026",
         "count": 0,
         "level": 0
       }
